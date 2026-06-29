@@ -1,0 +1,26 @@
+{
+  "name": "premium-german-autohaus-marketplace",
+  "version": "1.0.0",
+  "description": "Premium German Autohaus Marketplace - A luxury automotive marketplace page.",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "autohaus",
+    "automotive",
+    "marketplace",
+    "showroom",
+    "luxury",
+    "landing-page",
+    "gsap",
+    "lenis"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}

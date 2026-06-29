@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<script src="./image-slot.js"></script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #FAF9F7; color: #1A1714; -webkit-font-smoothing: antialiased; }
+  ::selection { background: #1C2B4A; color: #FAF9F7; }
+  image-slot { display: block; }
+  @keyframes ku-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes ku-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes ku-scrolldot { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(22px); opacity: 0; } }
+  /* custom range slider */
+  input[data-priceslider] { -webkit-appearance:none; appearance:none; width:100%; height:22px; border-radius:4px; background:transparent; cursor:pointer; outline:none; margin:8px 0 2px; }
+  input[data-priceslider]::-webkit-slider-runnable-track { height:4px; border-radius:4px; background:var(--ku-fill, linear-gradient(90deg,#1A1714 50%,rgba(26,23,20,.14) 50%)); }
+  input[data-priceslider]::-moz-range-track { height:4px; border-radius:4px; background:rgba(26,23,20,.14); }
+  input[data-priceslider]::-moz-range-progress { height:4px; border-radius:4px; background:#1A1714; }
+  input[data-priceslider]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:20px; height:20px; margin-top:-8px; border-radius:50%; background:#FAF9F7; border:1.5px solid #1A1714; box-shadow:0 4px 12px -3px rgba(26,23,20,.5); transition:transform .2s ease, box-shadow .2s ease; }
+  input[data-priceslider]::-webkit-slider-thumb:hover { transform:scale(1.12); }
+  input[data-priceslider]:active::-webkit-slider-thumb { transform:scale(1.18); box-shadow:0 0 0 6px rgba(176,137,78,.18), 0 4px 12px -3px rgba(26,23,20,.5); border-color:#B0894E; }
+  input[data-priceslider]::-moz-range-thumb { width:20px; height:20px; border-radius:50%; background:#FAF9F7; border:1.5px solid #1A1714; box-shadow:0 4px 12px -3px rgba(26,23,20,.5); cursor:pointer; }
+</style>
+</helmet>
+
+<div data-root style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; background:#FAF9F7; color:#1A1714; overflow-x:hidden;">
+
+  <template id="__bundler_thumbnail">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="100" fill="#11203B"/>
+      <text x="50" y="46" font-family="Georgia,serif" font-size="20" font-weight="600" fill="#FAF9F7" text-anchor="middle">Ku</text>
+      <text x="50" y="64" font-family="Georgia,serif" font-size="20" font-weight="600" fill="#FAF9F7" text-anchor="middle">Auto</text>
+      <circle cx="68" cy="36" r="2.4" fill="#C9A86A"/>
+    </svg>
+  </template>
+
+  <!-- ===================== NAV ===================== -->
+  <nav data-nav style="position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:22px 48px; transition:background .5s ease, box-shadow .5s ease, border-color .5s ease, padding .5s ease; border-bottom:1px solid rgba(26,23,20,0); backdrop-filter:blur(0px);">
+    <span data-nav-progress style="position:absolute; left:0; bottom:0; height:2px; width:0; background:#B0894E; transition:width .15s linear;"></span>
+    <a data-nav-logo href="#" style="font-family:'Cormorant Garamond',Georgia,serif; font-size:26px; font-weight:600; letter-spacing:.01em; color:#1A1714; text-decoration:none; display:flex; align-items:baseline; gap:2px; transition:color .5s ease;">KuAuto<span style="width:5px; height:5px; border-radius:50%; background:#B0894E; display:inline-block; transform:translateY(-1px); margin-left:3px;"></span></a>
+    <div style="display:flex; align-items:center; gap:22px;">
+      <button data-citybtn style="display:flex; align-items:center; gap:7px; background:none; border:none; cursor:pointer; font-family:inherit; font-size:13px; letter-spacing:.04em; color:#1A1714; transition:transform .35s cubic-bezier(.16,1,.3,1);"><span data-citydot style="width:5px;height:5px;border-radius:50%;background:#B0894E;display:inline-block; transition:transform .4s cubic-bezier(.16,1,.3,1);"></span>Munich</button>
+      <a data-btn="primary" href="#" style="font-size:13px; letter-spacing:.03em; color:#FAF9F7; text-decoration:none; background:#1A1714; padding:11px 22px; border-radius:40px;">Sign in</a>
+      <button data-menu-toggle aria-label="Open menu" style="position:relative; width:46px; height:46px; border-radius:50%; border:1px solid rgba(26,23,20,.16); background:transparent; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; transition:background .4s ease, border-color .4s ease;">
+        <span data-burger-line style="display:block; width:18px; height:1.5px; background:#1A1714; border-radius:2px; transition:transform .45s cubic-bezier(.16,1,.3,1), opacity .3s ease;"></span>
+        <span data-burger-line style="display:block; width:18px; height:1.5px; background:#1A1714; border-radius:2px; transition:transform .45s cubic-bezier(.16,1,.3,1), opacity .3s ease;"></span>
+        <span data-burger-line style="display:block; width:18px; height:1.5px; background:#1A1714; border-radius:2px; transition:transform .45s cubic-bezier(.16,1,.3,1), opacity .3s ease;"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================== FULLSCREEN MENU OVERLAY ===================== -->
+  <div data-menu-overlay style="position:fixed; inset:0; z-index:99; background:#11203B; color:#EDEBE6; opacity:0; visibility:hidden; transition:opacity .6s cubic-bezier(.16,1,.3,1), visibility .6s; display:flex; flex-direction:column;">
+    <div style="position:absolute; top:-160px; right:-120px; width:560px; height:560px; background:radial-gradient(circle, rgba(201,168,106,.16), rgba(201,168,106,0) 62%); pointer-events:none;"></div>
+    <div style="position:absolute; bottom:-220px; left:-160px; width:600px; height:600px; background:radial-gradient(circle, rgba(120,150,200,.12), rgba(120,150,200,0) 62%); pointer-events:none;"></div>
+    <div style="position:relative; flex:1; max-width:1440px; width:100%; margin:0 auto; padding:150px 48px 60px; display:grid; grid-template-columns:1.4fr .9fr; gap:60px; align-items:center;">
+      <nav style="display:flex; flex-direction:column;">
+        <a data-menu-link href="#collections" style="display:flex; align-items:baseline; gap:22px; padding:14px 0; border-bottom:1px solid rgba(237,235,230,.12); color:#EDEBE6; text-decoration:none; opacity:0; transform:translateY(28px); transition:opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1), color .35s ease;">
+          <span style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:13px; color:#C9A86A;">01</span>
+          <span data-menu-word style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(40px,5.4vw,76px); line-height:1.04; letter-spacing:-.01em; transition:transform .5s cubic-bezier(.16,1,.3,1);">Vehicles</span>
+        </a>
+        <a data-menu-link href="#dealers" style="display:flex; align-items:baseline; gap:22px; padding:14px 0; border-bottom:1px solid rgba(237,235,230,.12); color:#EDEBE6; text-decoration:none; opacity:0; transform:translateY(28px); transition:opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1), color .35s ease;">
+          <span style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:13px; color:#C9A86A;">02</span>
+          <span data-menu-word style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(40px,5.4vw,76px); line-height:1.04; letter-spacing:-.01em; transition:transform .5s cubic-bezier(.16,1,.3,1);">Dealers</span>
+        </a>
+        <a data-menu-link href="#concierge" style="display:flex; align-items:baseline; gap:22px; padding:14px 0; border-bottom:1px solid rgba(237,235,230,.12); color:#EDEBE6; text-decoration:none; opacity:0; transform:translateY(28px); transition:opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1), color .35s ease;">
+          <span style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:13px; color:#C9A86A;">03</span>
+          <span data-menu-word style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(40px,5.4vw,76px); line-height:1.04; letter-spacing:-.01em; transition:transform .5s cubic-bezier(.16,1,.3,1);">Concierge</span>
+        </a>
+        <a data-menu-link href="#stories" style="display:flex; align-items:baseline; gap:22px; padding:14px 0; border-bottom:1px solid rgba(237,235,230,.12); color:#EDEBE6; text-decoration:none; opacity:0; transform:translateY(28px); transition:opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1), color .35s ease;">
+          <span style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:13px; color:#C9A86A;">04</span>
+          <span data-menu-word style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(40px,5.4vw,76px); line-height:1.04; letter-spacing:-.01em; transition:transform .5s cubic-bezier(.16,1,.3,1);">Magazine</span>
+        </a>
+        <a data-menu-link href="#" style="display:flex; align-items:baseline; gap:22px; padding:14px 0; color:#EDEBE6; text-decoration:none; opacity:0; transform:translateY(28px); transition:opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1), color .35s ease;">
+          <span style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:13px; color:#C9A86A;">05</span>
+          <span data-menu-word style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(40px,5.4vw,76px); line-height:1.04; letter-spacing:-.01em; transition:transform .5s cubic-bezier(.16,1,.3,1);">Sell your car</span>
+        </a>
+      </nav>
+      <div data-menu-aside style="opacity:0; transform:translateY(28px); transition:opacity .7s cubic-bezier(.16,1,.3,1) .35s, transform .7s cubic-bezier(.16,1,.3,1) .35s;">
+        <div style="font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:rgba(237,235,230,.5); margin-bottom:18px;">Concierge desk</div>
+        <p style="font-family:'Cormorant Garamond',Georgia,serif; font-size:28px; line-height:1.25; margin:0 0 24px; max-width:300px;">Speak to a personal advisor, seven days a week.</p>
+        <a href="#" style="font-family:'Cormorant Garamond',Georgia,serif; font-size:30px; color:#C9A86A; text-decoration:none;">+49 89 24 88 30</a>
+        <div style="display:flex; gap:22px; margin-top:40px; font-size:12px; letter-spacing:.04em;">
+          <a href="#" style="color:#EDEBE6; opacity:.7; text-decoration:none;">Instagram</a>
+          <a href="#" style="color:#EDEBE6; opacity:.7; text-decoration:none;">LinkedIn</a>
+          <a href="#" style="color:#EDEBE6; opacity:.7; text-decoration:none;">YouTube</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div data-nav-spacer style="height:88px;"></div>
+
+  <!-- ===================== HERO (carousel) ===================== -->
+  <header data-hero style="position:relative; max-width:1440px; margin:0 auto; padding:40px 48px 80px;">
+    <div data-reveal style="display:flex; align-items:center; gap:14px; margin-bottom:34px;">
+      <span style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#837C72;">Curated Automotive Marketplace</span>
+      <span style="flex:1; height:1px; background:rgba(26,23,20,.12);"></span>
+      <span style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#837C72;">Est. Munich · 2019</span>
+    </div>
+
+    <!-- slide viewport -->
+    <div data-hero-viewport style="position:relative; min-height:560px;">
+
+      <!-- SLIDE 1 — editorial asymmetric split -->
+      <div data-hero-slide style="position:absolute; inset:0; opacity:1; transition:opacity .8s cubic-bezier(.16,1,.3,1); display:grid; grid-template-columns:1.15fr .85fr; gap:56px; align-items:center;">
+        <div>
+          <h1 data-anim data-anim-from="translateY(28px)" style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(46px,5.8vw,92px); line-height:.94; letter-spacing:-.015em; margin:0 0 26px;">The automobile,<br>curated with German<br><span style="font-style:italic;">precision</span>.</h1>
+          <p data-anim data-anim-from="translateY(28px)" style="max-width:430px; font-size:16px; line-height:1.7; color:#5C564E; margin:0 0 34px;">A curated marketplace for exceptional automobiles — vetted by over 1,240 premium dealers across 86 German cities. Every listing with TÜV, warranty and a transparent history.</p>
+          <div data-anim data-anim-from="translateY(28px)" style="display:flex; align-items:center; gap:26px;">
+            <a data-btn="primary" href="#search" style="display:inline-flex; align-items:center; gap:12px; background:#1A1714; color:#FAF9F7; font-size:14px; letter-spacing:.02em; padding:17px 30px; border-radius:44px; text-decoration:none;">Discover vehicles <span data-arrow style="font-size:16px;display:inline-block;transition:transform .4s cubic-bezier(.16,1,.3,1)">→</span></a>
+            <a href="#concierge" style="font-size:14px; letter-spacing:.02em; color:#1A1714; text-decoration:none; border-bottom:1px solid rgba(26,23,20,.25); padding-bottom:3px;">Request concierge</a>
+          </div>
+        </div>
+        <div style="position:relative; height:480px;">
+          <div data-anim data-anim-from="scale(1.06)" style="position:relative; overflow:hidden; border-radius:4px; height:100%;">
+            <image-slot id="ku-hero" style="width:100%; height:100%;" src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1200&q=80&auto=format&fit=crop" placeholder="Hero vehicle · 4:5"></image-slot>
+          </div>
+          <div data-anim data-anim-from="translateY(20px)" style="position:absolute; left:-46px; bottom:32px; width:236px; padding:20px 22px; background:rgba(250,249,247,.62); backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4); border:1px solid rgba(255,255,255,.6); border-radius:4px; box-shadow:0 24px 60px -28px rgba(26,23,20,.5);">
+            <div style="font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#837C72; margin-bottom:12px;">Featured</div>
+            <div style="font-family:'Cormorant Garamond',Georgia,serif; font-size:23px; line-height:1.05; margin-bottom:14px;">Porsche 911<br>Carrera S</div>
+            <div style="display:flex; gap:18px; font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:11px; color:#5C564E;">
+              <span>2023</span><span>12,400 km</span><span style="color:#1A1714;">€ 138,900</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 2 — full-bleed cinematic, light type over image -->
+      <div data-hero-slide style="position:absolute; inset:0; opacity:0; pointer-events:none; transition:opacity .8s cubic-bezier(.16,1,.3,1); border-radius:5px; overflow:hidden;">
+        <image-slot id="ku-hero2" data-anim data-anim-from="scale(1.08)" style="position:absolute; inset:0; width:100%; height:100%;" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1600&q=80&auto=format&fit=crop" placeholder="Cinematic hero · landscape"></image-slot>
+        <div style="position:absolute; inset:0; background:linear-gradient(115deg, rgba(15,29,51,.72) 0%, rgba(15,29,51,.28) 45%, rgba(15,29,51,0) 75%);"></div>
+        <div style="position:relative; height:100%; display:flex; flex-direction:column; justify-content:space-between; padding:46px 50px;">
+          <div data-anim data-anim-from="translateY(-16px)" style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:rgba(250,249,247,.8);">Vehicle of the Week</div>
+          <div>
+            <h1 data-anim data-anim-from="translateY(30px)" style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(48px,6.4vw,100px); line-height:.94; letter-spacing:-.015em; color:#FAF9F7; margin:0 0 26px;">Porsche 911<br><span style="font-style:italic;">Carrera S.</span></h1>
+            <div data-anim data-anim-from="translateY(24px)" style="display:flex; align-items:flex-end; justify-content:space-between; gap:30px; flex-wrap:wrap;">
+              <div style="display:flex; gap:40px; font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:12px; color:#FAF9F7;">
+                <div><div style="opacity:.7; margin-bottom:8px;">Power</div><div style="font-size:16px;">331 kW / 450 hp</div></div>
+                <div><div style="opacity:.7; margin-bottom:8px;">Year</div><div style="font-size:16px;">2023</div></div>
+                <div><div style="opacity:.7; margin-bottom:8px;">Mileage</div><div style="font-size:16px;">12,400 km</div></div>
+                <div><div style="opacity:.7; margin-bottom:8px;">Price</div><div style="font-size:16px;">€ 138,900</div></div>
+              </div>
+              <a data-btn="soft" href="#search" style="display:inline-flex; align-items:center; gap:10px; background:rgba(250,249,247,.14); backdrop-filter:blur(16px); border:1px solid rgba(250,249,247,.3); color:#FAF9F7; font-size:14px; padding:15px 28px; border-radius:44px; text-decoration:none;">View vehicle <span data-arrow style="display:inline-block;transition:transform .4s cubic-bezier(.16,1,.3,1)">→</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 3 — centered type-forward with wide image strip -->
+      <div data-hero-slide style="position:absolute; inset:0; opacity:0; pointer-events:none; transition:opacity .8s cubic-bezier(.16,1,.3,1); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+        <div data-anim data-anim-from="translateY(-14px)" style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#837C72; margin-bottom:24px;">The Electric Era</div>
+        <h1 data-anim data-anim-from="translateY(26px)" style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(52px,7.2vw,116px); line-height:.94; letter-spacing:-.02em; margin:0 0 30px;">Silent power,<br><span style="font-style:italic;">curated</span> for you.</h1>
+        <div data-anim data-anim-from="scale(1.06)" style="position:relative; width:min(760px,86%); aspect-ratio:16/6; overflow:hidden; border-radius:5px; margin-bottom:32px;">
+          <image-slot id="ku-hero3" style="width:100%; height:100%;" src="https://images.unsplash.com/photo-1493238792000-8113da705763?w=1400&q=80&auto=format&fit=crop" placeholder="Electric showcase · wide"></image-slot>
+          <span style="position:absolute; bottom:14px; left:18px; background:rgba(250,249,247,.88); backdrop-filter:blur(8px); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#1A1714; padding:6px 13px; border-radius:30px;">318 electric vehicles</span>
+        </div>
+        <div data-anim data-anim-from="translateY(22px)">
+          <a data-btn="primary" href="#collections" style="display:inline-flex; align-items:center; gap:12px; background:#1A1714; color:#FAF9F7; font-size:14px; letter-spacing:.02em; padding:17px 32px; border-radius:44px; text-decoration:none;">Explore electric <span data-arrow style="font-size:16px;display:inline-block;transition:transform .4s cubic-bezier(.16,1,.3,1)">→</span></a>
+        </div>
+      </div>
+
+      <!-- SLIDE 4 — duo collage on navy panel, slides in from the sides -->
+      <div data-hero-slide style="position:absolute; inset:0; opacity:0; pointer-events:none; transition:opacity .8s cubic-bezier(.16,1,.3,1); display:grid; grid-template-columns:.92fr 1.08fr; gap:36px; align-items:center;">
+        <div data-anim data-anim-from="translateX(-44px)" style="position:relative; height:480px;">
+          <div style="position:relative; overflow:hidden; border-radius:5px; height:100%;">
+            <image-slot id="ku-hero4" style="width:100%; height:100%;" src="https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=1200&q=80&auto=format&fit=crop" placeholder="Trade-in vehicle"></image-slot>
+          </div>
+          <div style="position:absolute; right:-40px; bottom:34px; width:166px; overflow:hidden; border-radius:5px; aspect-ratio:4/3; box-shadow:0 24px 50px -24px rgba(26,23,20,.55); border:3px solid #FAF9F7;">
+            <image-slot id="ku-hero4b" style="width:100%; height:100%;" src="https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600&q=80&auto=format&fit=crop" placeholder="Detail"></image-slot>
+          </div>
+        </div>
+        <div data-anim data-anim-from="translateX(44px)" style="background:#11203B; border-radius:6px; padding:54px 52px; color:#EDEBE6; position:relative; overflow:hidden;">
+          <div style="position:absolute; top:-90px; right:-70px; width:320px; height:320px; background:radial-gradient(circle, rgba(201,168,106,.16), rgba(201,168,106,0) 64%); pointer-events:none;"></div>
+          <div style="position:relative;">
+            <div style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#C9A86A; margin-bottom:20px;">Trade-in &amp; Upgrade</div>
+            <h1 style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(40px,4.6vw,72px); line-height:.98; letter-spacing:-.015em; margin:0 0 22px;">Sell yours,<br><span style="font-style:italic;">curate</span> the next.</h1>
+            <p style="font-size:15px; line-height:1.7; color:rgba(237,235,230,.72); max-width:380px; margin:0 0 30px;">A fair valuation of your current vehicle in 24 hours — credited directly against your next curated purchase.</p>
+            <div style="display:flex; align-items:center; gap:28px;">
+              <a data-btn="gold" href="#concierge" style="display:inline-flex; align-items:center; gap:11px; background:#C9A86A; color:#0F1D33; font-size:14px; letter-spacing:.01em; padding:15px 28px; border-radius:44px; text-decoration:none;">Value my car <span data-arrow style="display:inline-block;transition:transform .4s cubic-bezier(.16,1,.3,1)">→</span></a>
+              <div style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:12px; color:rgba(237,235,230,.6);">⌀ 24 h valuation</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- carousel controls -->
+    <div data-reveal style="display:flex; align-items:center; justify-content:space-between; margin-top:30px;">
+      <div data-hero-dots style="display:flex; align-items:center; gap:12px;">
+        <button data-hero-dot style="background:none; border:none; padding:0; cursor:pointer; display:block;"><span style="display:block; width:46px; height:3px; border-radius:3px; background:rgba(26,23,20,.14); overflow:hidden;"><span data-dot-fill style="display:block; height:100%; width:0%; background:#1A1714;"></span></span></button>
+        <button data-hero-dot style="background:none; border:none; padding:0; cursor:pointer; display:block;"><span style="display:block; width:46px; height:3px; border-radius:3px; background:rgba(26,23,20,.14); overflow:hidden;"><span data-dot-fill style="display:block; height:100%; width:0%; background:#1A1714;"></span></span></button>
+        <button data-hero-dot style="background:none; border:none; padding:0; cursor:pointer; display:block;"><span style="display:block; width:46px; height:3px; border-radius:3px; background:rgba(26,23,20,.14); overflow:hidden;"><span data-dot-fill style="display:block; height:100%; width:0%; background:#1A1714;"></span></span></button>
+        <button data-hero-dot style="background:none; border:none; padding:0; cursor:pointer; display:block;"><span style="display:block; width:46px; height:3px; border-radius:3px; background:rgba(26,23,20,.14); overflow:hidden;"><span data-dot-fill style="display:block; height:100%; width:0%; background:#1A1714;"></span></span></button>
+      </div>
+      <div style="display:flex; align-items:center; gap:18px;">
+        <span data-hero-counter style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:12px; color:#837C72;">01 / 04</span>
+        <div style="display:flex; gap:8px;">
+          <button data-hero-prev style="width:44px; height:44px; border-radius:50%; border:1px solid rgba(26,23,20,.2); background:transparent; cursor:pointer; font-size:15px; color:#1A1714; transition:all .35s ease;">←</button>
+          <button data-hero-next style="width:44px; height:44px; border-radius:50%; border:1px solid rgba(26,23,20,.2); background:transparent; cursor:pointer; font-size:15px; color:#1A1714; transition:all .35s ease;">→</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- trust strip -->
+    <div data-reveal style="display:flex; align-items:center; gap:48px; margin-top:72px; padding-top:30px; border-top:1px solid rgba(26,23,20,.1);">
+      <div style="font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:#837C72;">Trusted for</div>
+      <div style="display:flex; gap:40px; flex-wrap:wrap; font-family:'Cormorant Garamond',Georgia,serif; font-size:19px; color:#1A1714;">
+        <span>TÜV inspected</span><span>Warranty included</span><span>0.99% financing</span><span>14-day returns</span>
+      </div>
+    </div>
+
+    <div style="position:absolute; right:48px; bottom:34px; display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <span style="font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#837C72; writing-mode:vertical-rl;">Scroll</span>
+      <span style="position:relative; width:1px; height:40px; background:rgba(26,23,20,.18); overflow:hidden;"><span style="position:absolute; top:0; left:0; width:1px; height:14px; background:#1A1714; animation:ku-scrolldot 1.8s ease-in-out infinite;"></span></span>
+    </div>
+  </header>
+
+  <!-- ===================== SEARCH CONSOLE ===================== -->
+  <section id="search" style="max-width:1440px; margin:0 auto; padding:40px 48px 120px;">
+    <div data-reveal style="background:#FFFFFF; border:1px solid rgba(26,23,20,.08); border-radius:6px; box-shadow:0 40px 90px -60px rgba(26,23,20,.4); padding:38px 40px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:30px;">
+        <div data-searchtabs style="position:relative; display:flex; gap:6px;">
+          <span data-tab-pill style="position:absolute; top:0; left:0; height:100%; width:0; background:#1A1714; border-radius:40px; transition:transform .5s cubic-bezier(.16,1,.3,1), width .5s cubic-bezier(.16,1,.3,1); z-index:0; pointer-events:none;"></span>
+          <button data-tab="kaufen" style="position:relative; z-index:1; font-family:inherit; cursor:pointer; border:none; background:transparent; color:#FAF9F7; font-size:13px; letter-spacing:.02em; padding:10px 20px; border-radius:40px; transition:color .4s ease;">Buy</button>
+          <button data-tab="leasing" style="position:relative; z-index:1; font-family:inherit; cursor:pointer; border:none; background:transparent; color:#1A1714; font-size:13px; letter-spacing:.02em; padding:10px 20px; border-radius:40px; transition:color .4s ease;">Leasing</button>
+          <button data-tab="probefahrt" style="position:relative; z-index:1; font-family:inherit; cursor:pointer; border:none; background:transparent; color:#1A1714; font-size:13px; letter-spacing:.02em; padding:10px 20px; border-radius:40px; transition:color .4s ease;">Test drive</button>
+        </div>
+        <span data-resultcount style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:12px; color:#837C72;">48,214 vehicles available</span>
+      </div>
+      <div style="display:grid; grid-template-columns:1.3fr 1fr 1fr auto; gap:0; align-items:end; border-top:1px solid rgba(26,23,20,.08); padding-top:26px;">
+        <div data-dd="make" style="position:relative; padding-right:28px; border-right:1px solid rgba(26,23,20,.08);">
+          <div style="font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:#837C72; margin-bottom:10px;">Make & Model</div>
+          <button data-dd-toggle style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; background:none; border:none; padding:0; cursor:pointer; font-family:'Cormorant Garamond',Georgia,serif; font-size:22px; color:#1A1714; text-align:left;">
+            <span data-dd-label>All makes</span>
+            <span data-dd-caret style="font-size:11px; color:#837C72; transition:transform .35s ease;">▾</span>
+          </button>
+          <div data-dd-menu style="position:absolute; top:calc(100% + 14px); left:0; right:18px; z-index:40; background:#FFFFFF; border:1px solid rgba(26,23,20,.08); border-radius:8px; box-shadow:0 28px 60px -28px rgba(26,23,20,.45); padding:8px; max-height:0; overflow:hidden; opacity:0; transform:translateY(-6px); pointer-events:none; transition:opacity .3s ease, transform .3s ease, max-height .3s ease;">
+            <sc-for list="{{ makes }}" as="m" hint-placeholder-count="6">
+              <button data-dd-opt style="width:100%; text-align:left; background:none; border:none; cursor:pointer; font-family:inherit; font-size:14px; color:#1A1714; padding:10px 12px; border-radius:6px; transition:background .2s ease;">{{ m }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div data-dd="location" style="position:relative; padding:0 28px; border-right:1px solid rgba(26,23,20,.08);">
+          <div style="font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:#837C72; margin-bottom:10px;">Location</div>
+          <button data-dd-toggle style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; background:none; border:none; padding:0; cursor:pointer; font-family:'Cormorant Garamond',Georgia,serif; font-size:22px; color:#1A1714; text-align:left;">
+            <span data-dd-label>Germany</span>
+            <span data-dd-caret style="font-size:11px; color:#837C72; transition:transform .35s ease;">▾</span>
+          </button>
+          <div data-dd-menu style="position:absolute; top:calc(100% + 14px); left:18px; right:18px; z-index:40; background:#FFFFFF; border:1px solid rgba(26,23,20,.08); border-radius:8px; box-shadow:0 28px 60px -28px rgba(26,23,20,.45); padding:8px; max-height:0; overflow:hidden; opacity:0; transform:translateY(-6px); pointer-events:none; transition:opacity .3s ease, transform .3s ease, max-height .3s ease;">
+            <sc-for list="{{ locations }}" as="l" hint-placeholder-count="6">
+              <button data-dd-opt style="width:100%; text-align:left; background:none; border:none; cursor:pointer; font-family:inherit; font-size:14px; color:#1A1714; padding:10px 12px; border-radius:6px; transition:background .2s ease;">{{ l }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="padding:0 28px; border-right:1px solid rgba(26,23,20,.08);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:14px;"><span style="font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:#837C72;">Budget</span><span data-pricelabel style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:12px; color:#1A1714;">up to € 150,000</span></div>
+          <input data-priceslider type="range" min="10000" max="300000" step="5000" value="150000" style="width:100%; accent-color:#1A1714; cursor:pointer;">
+        </div>
+        <div style="padding-left:28px;">
+          <span data-magnetic style="display:inline-block;"><button data-btn="primary" style="font-family:inherit; cursor:pointer; border:none; background:#1A1714; color:#FAF9F7; font-size:14px; letter-spacing:.02em; padding:16px 30px; border-radius:44px; display:inline-flex; align-items:center; gap:7px;">Search <span data-arrow style="display:inline-block;transition:transform .4s cubic-bezier(.16,1,.3,1)">→</span></button></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== COLLECTIONS ===================== -->
+  <section id="collections" style="max-width:1440px; margin:0 auto; padding:60px 48px 130px;">
+    <div data-reveal style="display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:56px;">
+      <div>
+        <div style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#837C72; margin-bottom:18px;">Collections</div>
+        <h2 style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(38px,4.8vw,68px); line-height:1; letter-spacing:-.01em; margin:0;">By character,<br>not by filter.</h2>
+      </div>
+      <a href="#" style="font-size:13px; letter-spacing:.03em; color:#1A1714; text-decoration:none; border-bottom:1px solid rgba(26,23,20,.25); padding-bottom:3px;">All collections</a>
+    </div>
+
+    <div data-reveal-group style="display:grid; grid-template-columns:repeat(4,1fr); gap:24px;">
+      <sc-for list="{{ collections }}" as="c" hint-placeholder-count="4">
+        <a data-card href="#" style="text-decoration:none; color:inherit; display:block;">
+          <div style="position:relative; overflow:hidden; border-radius:4px; aspect-ratio:3/4; margin-bottom:18px;">
+            <image-slot id="ku-col-{{ c.id }}" src="{{ c.img }}" data-cimg style="width:100%; height:100%; transition:transform .9s cubic-bezier(.16,1,.3,1);" placeholder="{{ c.name }}"></image-slot>
+            <div style="position:absolute; top:16px; left:16px; font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:11px; color:#FAF9F7; mix-blend-mode:difference;">{{ c.tag }}</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <h3 style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:25px; margin:0;">{{ c.name }}</h3>
+            <span style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:11px; color:#837C72;">{{ c.count }}</span>
+          </div>
+          <div style="font-size:13px; color:#837C72; margin-top:6px;">{{ c.note }}</div>
+        </a>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- ===================== BRANDS MARQUEE ===================== -->
+  <section style="padding:54px 0; border-top:1px solid rgba(26,23,20,.08); border-bottom:1px solid rgba(26,23,20,.08); overflow:hidden;">
+    <div data-reveal style="text-align:center; font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#837C72; margin-bottom:38px;">Over 40 premium marques on one platform</div>
+    <div style="position:relative; white-space:nowrap;">
+      <div style="display:inline-flex; align-items:center; gap:0; animation:ku-marquee 40s linear infinite;">
+        <sc-for list="{{ brandsLoop }}" as="b" hint-placeholder-count="20">
+          <div data-brand style="display:flex; align-items:center; justify-content:center; height:54px; padding:0 50px; border-right:1px solid rgba(26,23,20,.1); flex:none;">
+            <img data-logo data-src="{{ b.logo }}" alt="{{ b.name }}" style="height:40px; width:auto; max-width:120px; object-fit:contain; opacity:.5; transition:opacity .5s cubic-bezier(.16,1,.3,1), transform .5s cubic-bezier(.16,1,.3,1); will-change:transform,opacity;">
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FEATURED VEHICLES ===================== -->
+  <section style="max-width:1440px; margin:0 auto; padding:130px 48px;">
+    <div data-reveal style="display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:56px;">
+      <div>
+        <div style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#837C72; margin-bottom:18px;">Featured Vehicles</div>
+        <h2 style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(38px,4.8vw,68px); line-height:1; letter-spacing:-.01em; margin:0;">Curated<br>this week.</h2>
+      </div>
+      <a href="#" style="font-size:13px; letter-spacing:.03em; color:#1A1714; text-decoration:none; border-bottom:1px solid rgba(26,23,20,.25); padding-bottom:3px;">View all 48,214</a>
+    </div>
+
+    <div data-reveal-group style="display:grid; grid-template-columns:repeat(3,1fr); gap:28px;">
+      <sc-for list="{{ vehicles }}" as="v" hint-placeholder-count="6">
+        <article data-vcard style="position:relative; background:#FFFFFF; border:1px solid rgba(26,23,20,.07); border-radius:5px; overflow:hidden; transition:box-shadow .6s ease, transform .6s ease;">
+          <div style="position:relative; overflow:hidden; aspect-ratio:4/3;">
+            <image-slot id="ku-veh-{{ v.id }}" src="{{ v.img }}" data-vimg style="width:100%; height:100%; transition:transform .9s cubic-bezier(.16,1,.3,1);" placeholder="{{ v.name }}"></image-slot>
+            <div style="position:absolute; top:14px; left:14px; display:flex; gap:7px;">
+              <span style="background:rgba(250,249,247,.85); backdrop-filter:blur(8px); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#1A1714; padding:5px 11px; border-radius:30px;">{{ v.tuv }}</span>
+            </div>
+            <button data-save style="position:absolute; top:12px; right:12px; width:36px; height:36px; border-radius:50%; border:none; cursor:pointer; background:rgba(250,249,247,.85); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; font-size:15px; color:#1A1714; transition:transform .3s ease;">♡</button>
+          </div>
+          <div style="padding:22px 22px 24px;">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:6px;">
+              <h3 style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:23px; line-height:1.08; margin:0;">{{ v.name }}</h3>
+            </div>
+            <div style="font-size:12px; color:#837C72; margin-bottom:18px;">{{ v.dealer }} · {{ v.loc }}</div>
+            <div data-vmeta style="display:flex; gap:16px; font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:11px; color:#5C564E; padding-bottom:18px; border-bottom:1px solid rgba(26,23,20,.08);">
+              <span>{{ v.year }}</span><span>{{ v.km }}</span><span>{{ v.fuel }}</span>
+            </div>
+            <div data-vexpand style="max-height:0; overflow:hidden; transition:max-height .6s cubic-bezier(.16,1,.3,1);">
+              <div style="display:flex; justify-content:space-between; font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:11px; color:#5C564E; padding:16px 0;">
+                <span>Power</span><span style="color:#1A1714;">{{ v.power }}</span>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:16px;">
+              <span style="font-family:'Cormorant Garamond',Georgia,serif; font-size:26px; color:#1A1714;">{{ v.price }}</span>
+              <span style="font-size:12px; color:#837C72;">from € {{ v.rate }}/mo.</span>
+            </div>
+          </div>
+        </article>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- ===================== STATISTICS ===================== -->
+  <section style="background:#F1EFE9;">
+    <div style="max-width:1440px; margin:0 auto; padding:120px 48px;">
+      <div data-reveal style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#837C72; margin-bottom:64px; text-align:center;">KuAuto in Numbers</div>
+      <div data-reveal-group style="display:grid; grid-template-columns:repeat(4,1fr); gap:24px;">
+        <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+          <div style="text-align:center; padding:0 16px; border-right:1px solid rgba(26,23,20,.1);">
+            <div style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(52px,6vw,86px); line-height:1; letter-spacing:-.02em; margin-bottom:14px;"><span data-count data-target="{{ s.target }}">0</span>{{ s.suffix }}</div>
+            <div style="font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:#837C72;">{{ s.label }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MARKETPLACE BENEFITS ===================== -->
+  <section style="max-width:1440px; margin:0 auto; padding:130px 48px;">
+    <div style="display:grid; grid-template-columns:.85fr 1.15fr; gap:80px; align-items:start;">
+      <div data-reveal style="position:sticky; top:120px;">
+        <div style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#837C72; margin-bottom:18px;">The KuAuto Standard</div>
+        <h2 style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(38px,4.6vw,64px); line-height:1.02; letter-spacing:-.01em; margin:0 0 28px;">A marketplace that leaves nothing to chance.</h2>
+        <p style="font-size:16px; line-height:1.7; color:#5C564E; max-width:380px;">We connect private buyers with Germany’s finest houses — under one standard that applies to every listing.</p>
+      </div>
+      <div data-reveal-group style="display:flex; flex-direction:column;">
+        <sc-for list="{{ benefits }}" as="b" hint-placeholder-count="4">
+          <div data-benefit style="position:relative; display:grid; grid-template-columns:auto 1fr; gap:36px; padding:38px 16px; border-top:1px solid rgba(26,23,20,.1); align-items:start; cursor:default; transition:transform .55s cubic-bezier(.16,1,.3,1), background-color .55s ease; will-change:transform;">
+            <span style="position:absolute; top:-1px; left:0; height:1px; width:0; background:#B0894E; transition:width .6s cubic-bezier(.16,1,.3,1);" data-benefit-line></span>
+            <span data-benefit-k style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:12px; color:#B0894E; transition:transform .5s cubic-bezier(.16,1,.3,1);">{{ b.k }}</span>
+            <div>
+              <h3 data-benefit-t style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:30px; margin:0 0 12px; transition:color .45s ease;">{{ b.t }}</h3>
+              <p style="font-size:15px; line-height:1.65; color:#5C564E; margin:0; max-width:520px;">{{ b.d }}</p>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VEHICLE SHOWCASE (cinematic) ===================== -->
+  <section style="position:relative; height:118vh; overflow:hidden;">
+    <image-slot id="ku-showcase" data-parallax data-speed="0.16" style="position:absolute; top:-12%; left:0; width:100%; height:128%;" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1600&q=80&auto=format&fit=crop" placeholder="Cinematic showcase · 16:9 landscape"></image-slot>
+    <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(26,23,20,.34) 0%, rgba(26,23,20,0) 32%, rgba(26,23,20,.55) 100%);"></div>
+    <div style="position:relative; z-index:2; max-width:1440px; margin:0 auto; height:100%; padding:0 48px; display:flex; flex-direction:column; justify-content:space-between; padding-top:90px; padding-bottom:64px;">
+      <div data-reveal style="color:#FAF9F7;">
+        <div style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; opacity:.8; margin-bottom:20px;">Vehicle of the Week</div>
+        <h2 style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(46px,7vw,108px); line-height:.95; letter-spacing:-.015em; margin:0; max-width:760px;">Porsche Taycan<br><span style="font-style:italic;">Turbo S</span></h2>
+      </div>
+      <div data-reveal style="display:flex; justify-content:space-between; align-items:flex-end; color:#FAF9F7;">
+        <div style="display:flex; gap:48px; font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:12px;">
+          <div><div style="opacity:.7; margin-bottom:8px;">Power</div><div style="font-size:16px;">560 kW / 761 hp</div></div>
+          <div><div style="opacity:.7; margin-bottom:8px;">0–100</div><div style="font-size:16px;">2.8 s</div></div>
+          <div><div style="opacity:.7; margin-bottom:8px;">Range</div><div style="font-size:16px;">630 km</div></div>
+          <div><div style="opacity:.7; margin-bottom:8px;">Price</div><div style="font-size:16px;">€ 186,400</div></div>
+        </div>
+        <span data-magnetic style="display:inline-block;"><a data-btn="soft" href="#" style="display:inline-flex; align-items:center; gap:10px; background:rgba(250,249,247,.14); backdrop-filter:blur(16px); border:1px solid rgba(250,249,247,.3); color:#FAF9F7; font-size:14px; padding:15px 28px; border-radius:44px; text-decoration:none;">View vehicle <span data-arrow style="display:inline-block;transition:transform .4s cubic-bezier(.16,1,.3,1)">→</span></a></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DEALER NETWORK ===================== -->
+  <section id="dealers" style="max-width:1440px; margin:0 auto; padding:130px 48px;">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start;">
+      <div data-reveal>
+        <div style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#837C72; margin-bottom:18px;">Dealer Network</div>
+        <h2 style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(38px,4.8vw,68px); line-height:1; letter-spacing:-.01em; margin:0 0 28px;">1,240 houses.<br>86 cities.<br>One standard.</h2>
+        <p style="font-size:16px; line-height:1.7; color:#5C564E; max-width:400px; margin:0 0 40px;">From the Stuttgart heritage house to the Berlin electric atelier — every partner shares the same commitment to quality and transparency.</p>
+        <span data-magnetic style="display:inline-block;"><a data-btn="primary" href="#" style="display:inline-flex; align-items:center; gap:10px; background:#1A1714; color:#FAF9F7; font-size:14px; padding:16px 28px; border-radius:44px; text-decoration:none;">Become a partner <span data-arrow style="display:inline-block;transition:transform .4s cubic-bezier(.16,1,.3,1)">→</span></a></span>
+      </div>
+      <div data-reveal-group>
+        <sc-for list="{{ cities }}" as="c" hint-placeholder-count="8">
+          <div data-cityrow style="display:grid; grid-template-columns:auto 1fr auto auto; gap:24px; align-items:center; padding:22px 0; border-top:1px solid rgba(26,23,20,.1); cursor:pointer; transition:transform .5s cubic-bezier(.16,1,.3,1), background-color .5s ease; will-change:transform;">
+            <span style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:11px; color:#837C72;">{{ c.code }}</span>
+            <span style="font-family:'Cormorant Garamond',Georgia,serif; font-size:28px; color:#1A1714;">{{ c.city }}</span>
+            <span style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:11px; color:#5C564E;">{{ c.dealers }}</span>
+            <span data-cityarrow style="font-size:15px; color:#B0894E; opacity:0; transform:translateX(-8px); transition:all .4s ease;">→</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CUSTOMER STORIES ===================== -->
+  <section id="stories" style="background:#F1EFE9;">
+    <div style="max-width:1440px; margin:0 auto; padding:130px 48px;">
+      <div data-reveal style="display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:64px;">
+        <div>
+          <div style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#837C72; margin-bottom:18px;">Customer Stories</div>
+          <h2 style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(38px,4.8vw,68px); line-height:1; letter-spacing:-.01em; margin:0;">Bought with<br>confidence.</h2>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <button data-story-prev style="width:50px; height:50px; border-radius:50%; border:1px solid rgba(26,23,20,.2); background:transparent; cursor:pointer; font-size:16px; color:#1A1714; transition:all .35s ease;">←</button>
+          <button data-story-next style="width:50px; height:50px; border-radius:50%; border:1px solid rgba(26,23,20,.2); background:transparent; cursor:pointer; font-size:16px; color:#1A1714; transition:all .35s ease;">→</button>
+        </div>
+      </div>
+      <div style="overflow:hidden;">
+        <div data-story-track style="display:flex; gap:28px; transition:transform .8s cubic-bezier(.16,1,.3,1);">
+          <sc-for list="{{ stories }}" as="t" hint-placeholder-count="3">
+            <figure data-story-card style="flex:0 0 calc(33.333% - 19px); margin:0; background:#FFFFFF; border-radius:5px; padding:38px; display:flex; flex-direction:column; justify-content:space-between; min-height:340px;">
+              <blockquote style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:25px; line-height:1.3; letter-spacing:-.005em; margin:0; color:#1A1714;">„{{ t.quote }}"</blockquote>
+              <figcaption style="display:flex; align-items:center; gap:14px; margin-top:32px;">
+                <image-slot id="ku-story-{{ t.id }}" src="{{ t.img }}" style="width:48px; height:48px;" shape="circle" placeholder=""></image-slot>
+                <div>
+                  <div style="font-size:14px; color:#1A1714;">{{ t.name }}</div>
+                  <div style="font-size:12px; color:#837C72;">{{ t.role }} · {{ t.city }}</div>
+                </div>
+              </figcaption>
+            </figure>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONCIERGE SERVICES ===================== -->
+  <section id="concierge" style="max-width:1440px; margin:0 auto; padding:130px 48px;">
+    <div data-reveal style="text-align:center; max-width:640px; margin:0 auto 72px;">
+      <div style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#837C72; margin-bottom:18px;">Concierge</div>
+      <h2 style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(38px,4.8vw,68px); line-height:1; letter-spacing:-.01em; margin:0 0 22px;">The service of a private client advisor.</h2>
+      <p style="font-size:16px; line-height:1.7; color:#5C564E; margin:0;">From first contact to registration at your door — a personal advisor guides every step.</p>
+    </div>
+    <div data-reveal-group style="display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:rgba(26,23,20,.1); border:1px solid rgba(26,23,20,.1);">
+      <sc-for list="{{ concierge }}" as="s" hint-placeholder-count="4">
+        <div data-concierge-card style="background:#FAF9F7; padding:44px 30px; min-height:280px; display:flex; flex-direction:column; justify-content:space-between; transition:background .5s ease;">
+          <span style="font-family:'Satoshi','Helvetica Neue',Helvetica,Arial,sans-serif; font-size:12px; color:#B0894E;">{{ s.k }}</span>
+          <div>
+            <h3 style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:26px; margin:0 0 12px;">{{ s.t }}</h3>
+            <p style="font-size:14px; line-height:1.6; color:#5C564E; margin:0;">{{ s.d }}</p>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- ===================== MOBILE APP ===================== -->
+  <section style="max-width:1440px; margin:0 auto; padding:60px 48px 130px;">
+    <div style="background:#1A1714; border-radius:8px; overflow:hidden; display:grid; grid-template-columns:1.1fr .9fr; align-items:center; gap:40px;">
+      <div data-reveal style="padding:90px 70px;">
+        <div style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:rgba(250,249,247,.55); margin-bottom:22px;">KuAuto App</div>
+        <h2 style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(38px,4.4vw,62px); line-height:1.02; letter-spacing:-.01em; color:#FAF9F7; margin:0 0 26px;">The marketplace<br>in your pocket.</h2>
+        <p style="font-size:16px; line-height:1.7; color:rgba(250,249,247,.7); max-width:380px; margin:0 0 40px;">Saved vehicles, price alerts and a direct line to the dealer — anywhere, anytime.</p>
+        <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+          <div style="display:flex; gap:12px;">
+            <a data-btn="soft" href="#" style="display:inline-flex; align-items:center; gap:11px; background:#FAF9F7; color:#1A1714; padding:11px 20px; border-radius:14px; text-decoration:none;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="#1A1714" aria-hidden="true"><path d="M17.05 12.54c-.02-2.07 1.69-3.06 1.77-3.11-.96-1.41-2.46-1.6-2.99-1.62-1.27-.13-2.49.75-3.13.75-.65 0-1.65-.73-2.71-.71-1.39.02-2.68.81-3.4 2.06-1.45 2.52-.37 6.25 1.04 8.29.69 1 1.51 2.12 2.58 2.08 1.04-.04 1.43-.67 2.69-.67 1.25 0 1.6.67 2.7.65 1.12-.02 1.82-1.02 2.5-2.02.79-1.16 1.11-2.28 1.13-2.34-.02-.01-2.17-.83-2.19-3.29zM15.1 6.18c.57-.69.96-1.65.85-2.61-.82.03-1.82.55-2.41 1.24-.53.61-1 1.59-.87 2.53.91.07 1.85-.47 2.43-1.16z"/></svg>
+              <span style="display:flex; flex-direction:column; line-height:1.05;"><span style="font-size:9px; letter-spacing:.04em; opacity:.6;">Download on the</span><span style="font-size:15px; font-weight:700; letter-spacing:.01em;">App Store</span></span>
+            </a>
+            <a data-btn="soft" href="#" style="display:inline-flex; align-items:center; gap:11px; background:transparent; border:1px solid rgba(250,249,247,.28); color:#FAF9F7; padding:11px 20px; border-radius:14px; text-decoration:none;">
+              <svg width="20" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 2.3c-.2.2-.32.52-.32.94v17.52c0 .42.12.74.33.94l.06.05L13.4 12v-.04L3.66 2.25l-.06.05z" fill="#46BFEE"/><path d="M16.74 15.27 13.4 12v-.04l3.34-3.27.08.04 3.95 2.25c1.13.64 1.13 1.69 0 2.33l-3.95 2.25-.08-.05z" fill="#FFCE47"/><path d="m16.82 15.22-3.42-3.26L3.6 21.7c.37.4 1 .45 1.7.06l11.52-6.54z" fill="#EF4C50"/><path d="M16.82 8.74 5.3 2.2C4.6 1.81 3.97 1.86 3.6 2.26l9.8 9.7 3.42-3.22z" fill="#33D375"/></svg>
+              <span style="display:flex; flex-direction:column; line-height:1.05;"><span style="font-size:9px; letter-spacing:.04em; opacity:.6;">Get it on</span><span style="font-size:15px; font-weight:700; letter-spacing:.01em;">Google Play</span></span>
+            </a>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:72px; height:72px; background:#FAF9F7; border-radius:12px; padding:8px; box-shadow:0 8px 22px -12px rgba(0,0,0,.5);">
+              <svg width="100%" height="100%" viewBox="0 0 29 29" shape-rendering="crispEdges" aria-hidden="true"><rect width="29" height="29" fill="#FAF9F7"/><g fill="#1A1714"><path d="M0 0h7v7H0zM2 2v3h3V2z"/><path d="M22 0h7v7h-7zM24 2v3h3V2z"/><path d="M0 22h7v7H0zM2 24v3h3v-3z"/></g><g fill="#1A1714"><rect x="9" y="0" width="1" height="1"/><rect x="11" y="0" width="1" height="1"/><rect x="13" y="0" width="1" height="1"/><rect x="16" y="0" width="1" height="1"/><rect x="19" y="0" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="20" y="2" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="13" y="4" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="17" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="16" y="6" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="0" y="9" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="3" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="1" y="13" width="1" height="1"/><rect x="4" y="13" width="1" height="1"/><rect x="6" y="13" width="1" height="1"/><rect x="0" y="15" width="1" height="1"/><rect x="2" y="15" width="1" height="1"/><rect x="5" y="15" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="13" y="9" width="1" height="1"/><rect x="15" y="9" width="1" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="20" y="9" width="1" height="1"/><rect x="22" y="9" width="1" height="1"/><rect x="24" y="9" width="1" height="1"/><rect x="26" y="9" width="1" height="1"/><rect x="28" y="9" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/><rect x="12" y="11" width="1" height="1"/><rect x="16" y="11" width="1" height="1"/><rect x="19" y="11" width="1" height="1"/><rect x="23" y="11" width="1" height="1"/><rect x="25" y="11" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="11" y="13" width="1" height="1"/><rect x="14" y="13" width="1" height="1"/><rect x="17" y="13" width="1" height="1"/><rect x="21" y="13" width="1" height="1"/><rect x="24" y="13" width="1" height="1"/><rect x="27" y="13" width="1" height="1"/><rect x="10" y="15" width="1" height="1"/><rect x="13" y="15" width="1" height="1"/><rect x="16" y="15" width="1" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="22" y="15" width="1" height="1"/><rect x="26" y="15" width="1" height="1"/><rect x="9" y="18" width="1" height="1"/><rect x="11" y="18" width="1" height="1"/><rect x="14" y="18" width="1" height="1"/><rect x="16" y="18" width="1" height="1"/><rect x="19" y="18" width="1" height="1"/><rect x="22" y="18" width="1" height="1"/><rect x="25" y="18" width="1" height="1"/><rect x="27" y="18" width="1" height="1"/><rect x="10" y="20" width="1" height="1"/><rect x="13" y="20" width="1" height="1"/><rect x="15" y="20" width="1" height="1"/><rect x="18" y="20" width="1" height="1"/><rect x="21" y="20" width="1" height="1"/><rect x="24" y="20" width="1" height="1"/><rect x="26" y="20" width="1" height="1"/><rect x="9" y="22" width="1" height="1"/><rect x="12" y="22" width="1" height="1"/><rect x="14" y="22" width="1" height="1"/><rect x="17" y="22" width="1" height="1"/><rect x="20" y="22" width="1" height="1"/><rect x="23" y="22" width="1" height="1"/><rect x="26" y="22" width="1" height="1"/><rect x="28" y="22" width="1" height="1"/><rect x="11" y="24" width="1" height="1"/><rect x="13" y="24" width="1" height="1"/><rect x="16" y="24" width="1" height="1"/><rect x="19" y="24" width="1" height="1"/><rect x="22" y="24" width="1" height="1"/><rect x="25" y="24" width="1" height="1"/><rect x="27" y="24" width="1" height="1"/><rect x="10" y="26" width="1" height="1"/><rect x="14" y="26" width="1" height="1"/><rect x="17" y="26" width="1" height="1"/><rect x="20" y="26" width="1" height="1"/><rect x="23" y="26" width="1" height="1"/><rect x="26" y="26" width="1" height="1"/><rect x="12" y="28" width="1" height="1"/><rect x="15" y="28" width="1" height="1"/><rect x="18" y="28" width="1" height="1"/><rect x="21" y="28" width="1" height="1"/><rect x="24" y="28" width="1" height="1"/><rect x="28" y="28" width="1" height="1"/></g></svg>
+            </div>
+            <span style="font-size:12px; line-height:1.5; color:rgba(250,249,247,.6); max-width:96px;">Scan to download the app</span>
+          </div>
+        </div>
+      </div>
+      <div data-reveal style="position:relative; min-height:640px; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:40px 0;">
+        <div style="position:absolute; width:440px; height:440px; border-radius:50%; background:radial-gradient(circle, rgba(201,168,106,.22), rgba(201,168,106,0) 64%);"></div>
+        <div data-phone style="position:relative; width:300px; height:610px; background:linear-gradient(155deg,#252220,#0B0A09); border-radius:52px; padding:11px; box-shadow:0 50px 100px -36px rgba(0,0,0,.8), inset 0 0 0 1.5px rgba(255,255,255,.08); transition:transform .8s cubic-bezier(.16,1,.3,1);">
+          <div style="position:relative; width:100%; height:100%; background:#F4F2EE; border-radius:42px; overflow:hidden;">
+            <!-- dynamic island -->
+            <div style="position:absolute; top:13px; left:50%; transform:translateX(-50%); width:104px; height:30px; background:#0B0A09; border-radius:18px; z-index:5;"></div>
+            <!-- status bar -->
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:17px 24px 0; font-size:13px; font-weight:700; color:#1A1714;">
+              <span>9:41</span>
+              <span style="display:flex; gap:6px; align-items:center;">
+                <svg width="17" height="11" viewBox="0 0 17 11" fill="#1A1714" aria-hidden="true"><rect x="0" y="6" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="7" rx="1"/><rect x="9" y="2" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+                <svg width="16" height="11" viewBox="0 0 16 11" fill="#1A1714" aria-hidden="true"><path d="M8 2.2c2 0 3.8.8 5.2 2l1.1-1.2C13.7 1.4 11 0.4 8 0.4S2.3 1.4.7 3l1.1 1.2C3.2 3 5 2.2 8 2.2z" opacity=".9"/><path d="M8 5.4c1.1 0 2.1.4 2.9 1.1l1.1-1.2C10.9 4.2 9.5 3.6 8 3.6s-2.9.6-4 1.7l1.1 1.2C5.9 5.8 6.9 5.4 8 5.4z"/><circle cx="8" cy="9.2" r="1.6"/></svg>
+                <svg width="25" height="12" viewBox="0 0 25 12" aria-hidden="true"><rect x="0.5" y="0.5" width="21" height="11" rx="3" fill="none" stroke="#1A1714" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#1A1714"/><rect x="23" y="4" width="1.6" height="4" rx=".8" fill="#1A1714" opacity=".5"/></svg>
+              </span>
+            </div>
+            <!-- app header: greeting + avatar -->
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; padding:18px 22px 14px;">
+              <div>
+                <div style="font-size:11px; color:#9C958A; letter-spacing:.02em; margin-bottom:3px;">Good morning, Annika</div>
+                <div style="font-family:'Cormorant Garamond',Georgia,serif; font-size:25px; font-weight:600; color:#1A1714; line-height:1;">Find your drive</div>
+              </div>
+              <div style="width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,#C9A86A,#8A6A38); flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#FAF9F7; font-size:14px; font-weight:600;">A</div>
+            </div>
+            <!-- search bar -->
+            <div style="margin:0 18px 14px; display:flex; align-items:center; gap:9px; background:#FFFFFF; border:1px solid rgba(26,23,20,.07); border-radius:14px; padding:11px 14px; box-shadow:0 6px 16px -12px rgba(26,23,20,.4);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9C958A" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <span style="font-size:12px; color:#9C958A; flex:1;">Porsche, BMW, electric…</span>
+              <span style="width:24px; height:24px; border-radius:8px; background:#1A1714; display:flex; align-items:center; justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FAF9F7" stroke-width="2.4" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg></span>
+            </div>
+            <!-- filter chips -->
+            <div style="display:flex; gap:7px; padding:0 18px 16px; overflow:hidden;">
+              <span style="font-size:11px; color:#FAF9F7; background:#1A1714; padding:7px 13px; border-radius:30px; white-space:nowrap;">All</span>
+              <span style="font-size:11px; color:#5C564E; background:#FFFFFF; border:1px solid rgba(26,23,20,.09); padding:7px 13px; border-radius:30px; white-space:nowrap;">Electric</span>
+              <span style="font-size:11px; color:#5C564E; background:#FFFFFF; border:1px solid rgba(26,23,20,.09); padding:7px 13px; border-radius:30px; white-space:nowrap;">SUV</span>
+              <span style="font-size:11px; color:#5C564E; background:#FFFFFF; border:1px solid rgba(26,23,20,.09); padding:7px 13px; border-radius:30px; white-space:nowrap;">Sport</span>
+            </div>
+            <!-- featured card (image slot) -->
+            <div style="margin:0 18px 14px; border-radius:20px; overflow:hidden; box-shadow:0 18px 36px -20px rgba(26,23,20,.5); position:relative;">
+              <div style="position:relative; aspect-ratio:16/12;">
+                <image-slot id="ku-app" style="width:100%; height:100%;" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600&q=80&auto=format&fit=crop" placeholder="App car"></image-slot>
+                <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(11,10,9,0) 40%, rgba(11,10,9,.72) 100%);"></div>
+                <span style="position:absolute; top:12px; left:12px; background:rgba(244,242,238,.92); backdrop-filter:blur(6px); font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:#1A1714; padding:5px 10px; border-radius:20px; font-weight:600;">TÜV new</span>
+                <span style="position:absolute; top:11px; right:11px; width:30px; height:30px; border-radius:50%; background:rgba(244,242,238,.92); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; font-size:13px; color:#B0894E;">♥</span>
+                <div style="position:absolute; left:14px; right:14px; bottom:12px; color:#FAF9F7;">
+                  <div style="font-family:'Cormorant Garamond',Georgia,serif; font-size:19px; line-height:1.05; margin-bottom:4px;">Porsche 911 Carrera S</div>
+                  <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                    <span style="font-size:10px; opacity:.85;">2023 · 12,400 km</span>
+                    <span style="font-family:'Cormorant Garamond',Georgia,serif; font-size:18px;">€ 138,900</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- saved rows -->
+            <div style="padding:0 18px; display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:50px; height:40px; border-radius:11px; background:linear-gradient(135deg,#EAE6DD,#D8D3C8); flex-shrink:0;"></div>
+                <div style="flex:1;"><div style="font-size:12px; color:#1A1714; font-weight:500;">BMW i7 xDrive60</div><div style="font-size:10px; color:#9C958A;">2024 · Electric</div></div>
+                <span style="font-family:'Cormorant Garamond',Georgia,serif; font-size:14px; color:#1A1714;">€ 132,400</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:50px; height:40px; border-radius:11px; background:linear-gradient(135deg,#E2E4E8,#CFD3DA); flex-shrink:0;"></div>
+                <div style="flex:1;"><div style="font-size:12px; color:#1A1714; font-weight:500;">Audi RS6 Avant</div><div style="font-size:10px; color:#9C958A;">2023 · Petrol</div></div>
+                <span style="font-family:'Cormorant Garamond',Georgia,serif; font-size:14px; color:#1A1714;">€ 142,800</span>
+              </div>
+            </div>
+            <!-- tab bar -->
+            <div style="position:absolute; bottom:0; left:0; right:0; display:flex; justify-content:space-around; align-items:center; padding:14px 26px 22px; background:rgba(244,242,238,.86); backdrop-filter:blur(14px); border-top:1px solid rgba(26,23,20,.06);">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="#1A1714" aria-hidden="true"><path d="M12 3 3 10v11h6v-6h6v6h6V10z"/></svg>
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#C3BDB2" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#C3BDB2" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg>
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#C3BDB2" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== EDITORIAL FOOTER ===================== -->
+  <footer style="position:relative; background:#0F1D33; color:#EDEBE6; overflow:hidden;">
+    <div style="position:absolute; top:-180px; right:-120px; width:620px; height:620px; background:radial-gradient(circle, rgba(201,168,106,.12), rgba(201,168,106,0) 62%); pointer-events:none;"></div>
+    <div style="position:absolute; bottom:-240px; left:-160px; width:660px; height:660px; background:radial-gradient(circle, rgba(120,150,200,.10), rgba(120,150,200,0) 62%); pointer-events:none;"></div>
+
+    <div style="position:relative; max-width:1440px; margin:0 auto; padding:104px 48px 36px;">
+
+      <!-- CTA band -->
+      <div data-reveal style="display:grid; grid-template-columns:1.5fr 1fr; gap:40px; align-items:center; padding-bottom:60px; border-bottom:1px solid rgba(237,235,230,.14);">
+        <div>
+          <div style="font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#C9A86A; margin-bottom:20px;">Ready when you are</div>
+          <h2 style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(40px,5vw,78px); line-height:.98; letter-spacing:-.015em; margin:0;">Find your next<br><span style="font-style:italic;">automobile.</span></h2>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          <a data-btn="soft" href="#search" style="display:inline-flex; align-items:center; gap:12px; background:#EDEBE6; color:#0F1D33; font-size:15px; letter-spacing:.01em; padding:18px 34px; border-radius:46px; text-decoration:none;">Start your search <span data-arrow style="display:inline-block;transition:transform .4s cubic-bezier(.16,1,.3,1)">→</span></a>
+        </div>
+      </div>
+
+      <!-- main grid -->
+      <div style="display:grid; grid-template-columns:1.7fr 1fr 1fr 1fr; gap:48px; padding:64px 0 76px;">
+        <div data-reveal>
+          <div style="font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:rgba(237,235,230,.5); margin-bottom:20px;">Newsletter</div>
+          <p style="font-family:'Cormorant Garamond',Georgia,serif; font-size:26px; line-height:1.25; margin:0 0 26px; max-width:330px;">The curated selection — every Friday in your inbox.</p>
+          <div style="display:flex; align-items:center; gap:8px; background:rgba(237,235,230,.05); border:1px solid rgba(237,235,230,.16); border-radius:46px; padding:6px 6px 6px 22px; max-width:410px;">
+            <input type="email" placeholder="Your email address" style="flex:1; min-width:0; background:transparent; border:none; outline:none; color:#EDEBE6; font-family:inherit; font-size:14px;">
+            <button data-btn="gold" style="font-family:inherit; cursor:pointer; border:none; background:#C9A86A; color:#0F1D33; font-size:13px; letter-spacing:.02em; padding:12px 22px; border-radius:40px; display:inline-flex; align-items:center; gap:7px; white-space:nowrap;">Subscribe <span data-arrow style="display:inline-block;transition:transform .4s cubic-bezier(.16,1,.3,1)">→</span></button>
+          </div>
+          <div style="display:flex; gap:22px; margin-top:30px; font-size:12px; letter-spacing:.04em;">
+            <a data-flink href="#" style="color:#EDEBE6; opacity:.78; text-decoration:none;">Instagram</a>
+            <a data-flink href="#" style="color:#EDEBE6; opacity:.78; text-decoration:none;">LinkedIn</a>
+            <a data-flink href="#" style="color:#EDEBE6; opacity:.78; text-decoration:none;">YouTube</a>
+          </div>
+        </div>
+
+        <div data-reveal>
+          <div style="font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:rgba(237,235,230,.5); margin-bottom:22px;">Marketplace</div>
+          <div style="display:flex; flex-direction:column; gap:13px; font-size:14px;">
+            <a data-flink href="#" style="color:#EDEBE6; text-decoration:none; opacity:.78; width:fit-content;">Buy vehicles</a><a data-flink href="#" style="color:#EDEBE6; text-decoration:none; opacity:.78; width:fit-content;">Leasing</a><a data-flink href="#" style="color:#EDEBE6; text-decoration:none; opacity:.78; width:fit-content;">Financing</a><a data-flink href="#" style="color:#EDEBE6; text-decoration:none; opacity:.78; width:fit-content;">Trade-in</a><a data-flink href="#" style="color:#EDEBE6; text-decoration:none; opacity:.78; width:fit-content;">Concierge</a>
+          </div>
+        </div>
+
+        <div data-reveal>
+          <div style="font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:rgba(237,235,230,.5); margin-bottom:22px;">Company</div>
+          <div style="display:flex; flex-direction:column; gap:13px; font-size:14px;">
+            <a data-flink href="#" style="color:#EDEBE6; text-decoration:none; opacity:.78; width:fit-content;">About KuAuto</a><a data-flink href="#" style="color:#EDEBE6; text-decoration:none; opacity:.78; width:fit-content;">Become a dealer</a><a data-flink href="#" style="color:#EDEBE6; text-decoration:none; opacity:.78; width:fit-content;">Magazine</a><a data-flink href="#" style="color:#EDEBE6; text-decoration:none; opacity:.78; width:fit-content;">Careers</a><a data-flink href="#" style="color:#EDEBE6; text-decoration:none; opacity:.78; width:fit-content;">Press</a>
+          </div>
+        </div>
+
+        <div data-reveal>
+          <div style="font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:rgba(237,235,230,.5); margin-bottom:22px;">Service</div>
+          <div style="display:flex; flex-direction:column; gap:13px; font-size:14px;">
+            <a data-flink href="#" style="color:#EDEBE6; text-decoration:none; opacity:.78; width:fit-content;">Help Center</a><a data-flink href="#" style="color:#EDEBE6; text-decoration:none; opacity:.78; width:fit-content;">Warranty</a><a data-flink href="#" style="color:#EDEBE6; text-decoration:none; opacity:.78; width:fit-content;">Contact</a><a data-flink href="#" style="color:#EDEBE6; text-decoration:none; opacity:.78; width:fit-content;">+49 89 24 88 30</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- giant wordmark -->
+      <div data-bigmark style="font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; font-size:clamp(120px,22vw,342px); line-height:.76; letter-spacing:-.025em; color:#EDEBE6; margin-bottom:34px;">KuAuto<span style="color:#C9A86A;">.</span></div>
+
+      <!-- legal -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; padding-top:28px; border-top:1px solid rgba(237,235,230,.16); font-size:12px; color:rgba(237,235,230,.55);">
+        <span>© 2026 KuAuto GmbH · Munich</span>
+        <div style="display:flex; gap:26px;">
+          <a data-flink href="#" style="color:#EDEBE6; opacity:.6; text-decoration:none;">Imprint</a>
+          <a data-flink href="#" style="color:#EDEBE6; opacity:.6; text-decoration:none;">Privacy</a>
+          <a data-flink href="#" style="color:#EDEBE6; opacity:.6; text-decoration:none;">Terms</a>
+          <a data-flink href="#" style="color:#EDEBE6; opacity:.6; text-decoration:none;">English / Deutsch</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const brands = ['Porsche','Mercedes-Benz','BMW','Audi','Volkswagen','Maybach','Mercedes-AMG','BMW M','Audi Sport','Opel','Alpina','Borgward'];
+    return {
+      collections: [
+        { id:'1', img:'https://images.unsplash.com/photo-1502877338535-766e1452684a?w=800&q=80&auto=format&fit=crop', tag:'01', name:'Modern Classics', count:'142 vehicles', note:'Tomorrow’s classics' },
+        { id:'2', img:'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=800&q=80&auto=format&fit=crop', tag:'02', name:'Electric', count:'318 vehicles', note:'Silent performance' },
+        { id:'3', img:'https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=800&q=80&auto=format&fit=crop', tag:'03', name:'Convertible', count:'96 vehicles', note:'Open for summer' },
+        { id:'4', img:'https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=800&q=80&auto=format&fit=crop', tag:'04', name:'Performance', count:'210 vehicles', note:'Uncompromising power' },
+      ],
+      brands,
+      brandsLoop: (() => {
+        const base = 'https://cdn.jsdelivr.net/npm/simple-icons@13/icons/';
+        const logos = [
+          { name: 'Porsche', slug: 'porsche' },
+          { name: 'Mercedes-Benz', slug: 'mercedes' },
+          { name: 'BMW', slug: 'bmw' },
+          { name: 'Audi', slug: 'audi' },
+          { name: 'Volkswagen', slug: 'volkswagen' },
+          { name: 'Opel', slug: 'opel' },
+          { name: 'MINI', slug: 'mini' },
+          { name: 'smart', slug: 'smart' },
+          { name: 'Škoda', slug: 'skoda' },
+          { name: 'SEAT', slug: 'seat' },
+          { name: 'Bentley', slug: 'bentley' },
+          { name: 'Jaguar', slug: 'jaguar' },
+          { name: 'Land Rover', slug: 'landrover' },
+          { name: 'Ferrari', slug: 'ferrari' },
+        ].map((b) => ({ name: b.name, logo: base + b.slug + '.svg' }));
+        return logos.concat(logos);
+      })(),
+      makes: ['All makes','Porsche','Mercedes-Benz','BMW','Audi','Volkswagen','Mercedes-AMG','Maybach'],
+      locations: ['Germany','Munich','Berlin','Hamburg','Frankfurt','Stuttgart','Cologne','Düsseldorf'],
+      vehicles: [
+        { id:'1', img:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&q=80&auto=format&fit=crop', name:'Porsche 911 Carrera S', year:'2023', km:'12,400 km', price:'€ 138,900', loc:'Munich', power:'331 kW / 450 hp', fuel:'Petrol', tuv:'TÜV new', dealer:'KuAuto Premium', rate:'1,290' },
+        { id:'2', img:'https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=900&q=80&auto=format&fit=crop', name:'Mercedes-Benz S 500 4MATIC', year:'2024', km:'8,900 km', price:'€ 119,500', loc:'Stuttgart', power:'320 kW / 435 hp', fuel:'Mild Hybrid', tuv:'Warranty', dealer:'Stern Automobile', rate:'1,120' },
+        { id:'3', img:'https://images.unsplash.com/photo-1617531653332-bd46c24f2068?w=900&q=80&auto=format&fit=crop', name:'BMW i7 xDrive60', year:'2024', km:'5,200 km', price:'€ 132,400', loc:'Berlin', power:'400 kW / 544 hp', fuel:'Electric', tuv:'TÜV new', dealer:'Berlin Branch', rate:'1,240' },
+        { id:'4', img:'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=900&q=80&auto=format&fit=crop', name:'Audi RS6 Avant', year:'2023', km:'18,700 km', price:'€ 142,800', loc:'Düsseldorf', power:'463 kW / 630 hp', fuel:'Petrol', tuv:'Warranty', dealer:'quattro Zentrum', rate:'1,340' },
+        { id:'5', img:'https://images.unsplash.com/photo-1493238792000-8113da705763?w=900&q=80&auto=format&fit=crop', name:'Porsche Taycan 4S', year:'2023', km:'21,300 km', price:'€ 96,900', loc:'Hamburg', power:'360 kW / 490 hp', fuel:'Electric', tuv:'TÜV new', dealer:'KuAuto Hamburg', rate:'910' },
+        { id:'6', img:'https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=900&q=80&auto=format&fit=crop', name:'Mercedes-AMG GT 63 S', year:'2024', km:'6,450 km', price:'€ 184,500', loc:'Frankfurt', power:'470 kW / 639 hp', fuel:'Petrol', tuv:'Warranty', dealer:'AMG Performance', rate:'1,730' },
+      ],
+      stats: [
+        { target:48214, suffix:'', label:'Vetted vehicles' },
+        { target:1240, suffix:'', label:'Partner Dealers' },
+        { target:86, suffix:'', label:'German cities' },
+        { target:99, suffix:'%', label:'Buyer satisfaction' },
+      ],
+      benefits: [
+        { k:'01', t:'Vetted dealers', d:'Every partner passes a 120-point inspection. Only established houses with a flawless reputation are admitted.' },
+        { k:'02', t:'Warranty included', d:'Every listed vehicle comes with at least 12 months of warranty — optionally extendable to 36 months.' },
+        { k:'03', t:'Transparent financing', d:'Rates from 0.99% APR, calculated online in minutes. No hidden fees.' },
+        { k:'04', t:'Delivery & Registration', d:'We deliver nationwide to your door and handle the full registration — turnkey.' },
+      ],
+      cities: [
+        { code:'M', city:'Munich', dealers:'142 dealers' },
+        { code:'B', city:'Berlin', dealers:'168 dealers' },
+        { code:'HH', city:'Hamburg', dealers:'121 dealers' },
+        { code:'F', city:'Frankfurt', dealers:'98 dealers' },
+        { code:'S', city:'Stuttgart', dealers:'134 dealers' },
+        { code:'K', city:'Cologne', dealers:'89 dealers' },
+        { code:'D', city:'Düsseldorf', dealers:'76 dealers' },
+        { code:'H', city:'Hanover', dealers:'54 dealers' },
+      ],
+      stories: [
+        { id:'1', img:'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=160&q=80&auto=format&fit=crop', quote:'From the first click to the handover in the garage — not a single detail left to chance. This is how you buy a car today.', name:'Dr. Annika Vogel', role:'911 Buyer', city:'Munich' },
+        { id:'2', img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&q=80&auto=format&fit=crop', quote:'My advisor knew the car better than I did. The test drive came to my home, on a Sunday.', name:'Lukas Brandt', role:'i7 Buyer', city:'Berlin' },
+        { id:'3', img:'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=160&q=80&auto=format&fit=crop', quote:'As a dealer I reach exactly the clientele our houses deserve. Quality meets quality.', name:'Marco Heller', role:'Partner Dealers', city:'Stuttgart' },
+        { id:'4', img:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=160&q=80&auto=format&fit=crop', quote:'The financing was settled before I left the office. Transparent rates, no surprises, the plate arrived a week later.', name:'Sophie Wagner', role:'Taycan Buyer', city:'Hamburg' },
+        { id:'5', img:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=80&auto=format&fit=crop', quote:'I compared four houses in one afternoon without leaving the sofa. The TÜV reports made the decision obvious.', name:'Jonas Kessler', role:'RS6 Buyer', city:'Cologne' },
+        { id:'6', img:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&q=80&auto=format&fit=crop', quote:'My trade-in was valued fairly within a day and credited directly. The whole purchase felt effortless.', name:'Lena Hoffmann', role:'S-Class Buyer', city:'Frankfurt' },
+        { id:'7', img:'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=160&q=80&auto=format&fit=crop', quote:'A single advisor handled everything from import to registration. This is how a marketplace should feel.', name:'Felix Bauer', role:'GT 63 Buyer', city:'Düsseldorf' },
+      ],
+      concierge: [
+        { k:'01', t:'Personal advisor', d:'One dedicated contact for your entire purchase — by phone, online, in person.' },
+        { k:'02', t:'Test drive at home', d:'We bring your desired car to you — at your chosen time, no obligation.' },
+        { k:'03', t:'Trade-in', d:'A fair valuation of your vehicle in 24 hours, credited directly.' },
+        { k:'04', t:'Import & Registration', d:'From order to license plate — we handle the paperwork.' },
+      ],
+    };
+  }
+
+  componentDidMount() {
+    if (this._init) return;
+    this._init = true;
+    const root = (this.base && this.base.querySelector) ? this.base : document;
+    const $ = (s) => root.querySelector(s);
+    const $$ = (s) => Array.from(root.querySelectorAll(s));
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // NOTE: React reconciles plain inline styles back to template values after mount,
+    // so reveal state must be set with !important to survive.
+    const hide = (el, delay) => {
+      el.style.setProperty('opacity', '0', 'important');
+      el.style.setProperty('transform', 'translateY(34px)', 'important');
+      el.style.setProperty('transition', 'opacity 1s cubic-bezier(.16,1,.3,1) ' + delay + 'ms, transform 1s cubic-bezier(.16,1,.3,1) ' + delay + 'ms', 'important');
+      el.style.willChange = 'opacity, transform';
+    };
+    // ---- prep reveal elements ----
+    $$('[data-reveal]').forEach((el) => hide(el, 0));
+    const groupChildren = [];
+    $$('[data-reveal-group]').forEach((g) => {
+      Array.from(g.children).forEach((c, i) => {
+        hide(c, i * 90);
+        groupChildren.push(c);
+      });
+    });
+
+    const reveal = (el) => {
+      el.style.setProperty('opacity', '1', 'important');
+      el.style.setProperty('transform', 'none', 'important');
+    };
+
+    if (reduce) {
+      $$('[data-reveal]').concat(groupChildren).forEach(reveal);
+      this._countAll();
+      return;
+    }
+
+    // ---- scroll-driven reveal + count (IntersectionObserver is unreliable in this sandbox) ----
+    const allReveals = $$('[data-reveal]').concat(groupChildren);
+    const allCounts = $$('[data-count]');
+    let revealPending = allReveals.slice();
+    let countPending = allCounts.slice();
+    const checkReveals = (h) => {
+      if (revealPending.length) {
+        revealPending = revealPending.filter((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.top < h * 0.9 && r.bottom > 0) { reveal(el); return false; }
+          return true;
+        });
+      }
+      if (countPending.length) {
+        countPending = countPending.filter((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.top < h * 0.85 && r.bottom > 0) { this._count(el); return false; }
+          return true;
+        });
+      }
+    };
+
+    // ---- parallax + nav via rAF ----
+    const para = $$('[data-parallax]');
+    const nav = $('[data-nav]');
+    const vh = () => window.innerHeight;
+    const loop = () => {
+      const h = vh();
+      checkReveals(h);
+      para.forEach((el) => {
+        const r = el.parentElement.getBoundingClientRect();
+        const speed = parseFloat(el.getAttribute('data-speed')) || 0.1;
+        const center = r.top + r.height / 2 - h / 2;
+        el.style.transform = 'translateY(' + (-center * speed) + 'px)';
+      });
+      if (nav) updateNav();
+      this._rafTicked = true;
+      this._raf = requestAnimationFrame(loop);
+    };
+    // ---- fixed nav: glass background on scroll (bound to scroll event for reliability) ----
+    let navScrolled = null;
+    const updateNav = () => {
+      if (!nav) return;
+      const sc = window.scrollY || window.pageYOffset || 0;
+      const on = sc > 40;
+      if (on === navScrolled) return;
+      navScrolled = on;
+      if (on) {
+        nav.style.background = 'rgba(250,249,247,.82)';
+        nav.style.backdropFilter = 'blur(22px) saturate(1.5)';
+        nav.style.webkitBackdropFilter = 'blur(22px) saturate(1.5)';
+        nav.style.borderBottom = '1px solid rgba(26,23,20,.07)';
+        nav.style.boxShadow = '0 10px 34px -22px rgba(26,23,20,.5)';
+        nav.style.padding = '15px 48px';
+      } else {
+        nav.style.background = 'rgba(250,249,247,0)';
+        nav.style.backdropFilter = 'blur(0px)';
+        nav.style.webkitBackdropFilter = 'blur(0px)';
+        nav.style.borderBottom = '1px solid rgba(26,23,20,0)';
+        nav.style.boxShadow = '0 10px 34px -22px rgba(26,23,20,0)';
+        nav.style.padding = '22px 48px';
+      }
+      const bar = nav.querySelector('[data-nav-progress]');
+      if (bar) {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        bar.style.width = (max > 0 ? Math.min(100, (sc / max) * 100) : 0) + '%';
+      }
+    };
+    if (nav) { updateNav(); window.addEventListener('scroll', updateNav, { passive: true }); window.addEventListener('resize', updateNav, { passive: true }); }
+    if (!reduce) this._raf = requestAnimationFrame(loop);
+
+    // Trigger reveals via multiple robust paths (rAF can be throttled in non-painting contexts):
+    const h0 = window.innerHeight;
+    setTimeout(() => checkReveals(window.innerHeight), 60);   // reveal above-the-fold immediately
+    window.addEventListener('scroll', () => checkReveals(window.innerHeight), { passive: true });
+    window.addEventListener('resize', () => checkReveals(window.innerHeight), { passive: true });
+    // Safety net: if rAF never ticks (export/snapshot/non-compositing iframe), force the
+    // final visible state with NO transition (a frozen transition would stick at opacity 0).
+    setTimeout(() => {
+      if (this._rafTicked) return;
+      const forceShow = (el) => {
+        el.style.setProperty('transition', 'none', 'important');
+        el.style.setProperty('opacity', '1', 'important');
+        el.style.setProperty('transform', 'none', 'important');
+      };
+      allReveals.forEach(forceShow); revealPending = [];
+      // Non-painting safety net for the hero carousel: force the first slide and all its
+      // animated children visible (their entrance transition would otherwise freeze at opacity 0).
+      $$('[data-hero-slide]').forEach((s, i) => {
+        s.style.opacity = i === 0 ? '1' : '0';
+        s.querySelectorAll('[data-anim]').forEach(forceShow);
+      });
+      // rAF is frozen here, so set counters to their final value directly (no animation).
+      allCounts.forEach((el) => { el.textContent = Number(el.getAttribute('data-target') || 0).toLocaleString('en-US'); });
+      countPending = [];
+    }, 1400);
+
+    // ---- modern button hover (lift + shadow + bg shift + arrow slide) ----
+    $$('[data-btn="primary"]').forEach((b) => {
+      b.style.transition = 'transform .45s cubic-bezier(.16,1,.3,1), box-shadow .45s ease, background-color .35s ease';
+      const arrow = b.querySelector('[data-arrow]');
+      b.addEventListener('mouseenter', () => {
+        b.style.transform = 'translateY(-3px)';
+        b.style.boxShadow = '0 18px 34px -14px rgba(26,23,20,.55)';
+        b.style.backgroundColor = '#2A251F';
+        if (arrow) arrow.style.transform = 'translateX(5px)';
+      });
+      b.addEventListener('mouseleave', () => {
+        b.style.transform = 'translateY(0)';
+        b.style.boxShadow = 'none';
+        b.style.backgroundColor = '#1A1714';
+        if (arrow) arrow.style.transform = 'translateX(0)';
+      });
+    });
+    $$('[data-btn="soft"]').forEach((b) => {
+      const baseBg = b.style.background;
+      const dark = /rgba|transparent/.test(baseBg);
+      b.style.transition = 'transform .45s cubic-bezier(.16,1,.3,1), box-shadow .45s ease, background-color .35s ease, border-color .35s ease';
+      const arrow = b.querySelector('[data-arrow]');
+      b.addEventListener('mouseenter', () => {
+        b.style.transform = 'translateY(-3px)';
+        b.style.boxShadow = dark ? '0 16px 30px -16px rgba(0,0,0,.5)' : '0 16px 30px -16px rgba(26,23,20,.4)';
+        b.style.background = dark ? 'rgba(250,249,247,.22)' : '#FFFFFF';
+        if (arrow) arrow.style.transform = 'translateX(5px)';
+      });
+      b.addEventListener('mouseleave', () => {
+        b.style.transform = 'translateY(0)';
+        b.style.boxShadow = 'none';
+        b.style.background = baseBg;
+        if (arrow) arrow.style.transform = 'translateX(0)';
+      });
+    });
+    $$('[data-btn="gold"]').forEach((b) => {
+      b.style.transition = 'transform .45s cubic-bezier(.16,1,.3,1), box-shadow .45s ease, background-color .35s ease';
+      const arrow = b.querySelector('[data-arrow]');
+      b.addEventListener('mouseenter', () => {
+        b.style.transform = 'translateY(-2px)';
+        b.style.boxShadow = '0 14px 26px -12px rgba(201,168,106,.6)';
+        b.style.backgroundColor = '#D7BC85';
+        if (arrow) arrow.style.transform = 'translateX(4px)';
+      });
+      b.addEventListener('mouseleave', () => {
+        b.style.transform = 'translateY(0)';
+        b.style.boxShadow = 'none';
+        b.style.backgroundColor = '#C9A86A';
+        if (arrow) arrow.style.transform = 'translateX(0)';
+      });
+    });
+    // ---- footer link hover (gold + slide) ----
+    $$('[data-flink]').forEach((a) => {
+      a.style.transition = 'color .3s ease, transform .3s ease, opacity .3s ease';
+      a.addEventListener('mouseenter', () => { a.style.color = '#C9A86A'; a.style.opacity = '1'; a.style.transform = 'translateX(4px)'; });
+      a.addEventListener('mouseleave', () => { a.style.color = '#EDEBE6'; a.style.opacity = '.78'; a.style.transform = 'translateX(0)'; });
+    });
+
+    // ---- vehicle card hover (image mask + expand specs) ----
+    $$('[data-vcard]').forEach((card) => {
+      const img = card.querySelector('[data-vimg]');
+      const exp = card.querySelector('[data-vexpand]');
+      card.addEventListener('mouseenter', () => {
+        card.style.boxShadow = '0 50px 90px -50px rgba(26,23,20,.55)';
+        card.style.transform = 'translateY(-6px)';
+        if (img) img.style.transform = 'scale(1.06)';
+        if (exp) exp.style.maxHeight = '70px';
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.boxShadow = 'none';
+        card.style.transform = 'translateY(0)';
+        if (img) img.style.transform = 'scale(1)';
+        if (exp) exp.style.maxHeight = '0';
+      });
+    });
+
+    // ---- collection image hover ----
+    $$('[data-card]').forEach((card) => {
+      const img = card.querySelector('[data-cimg]');
+      card.addEventListener('mouseenter', () => { if (img) img.style.transform = 'scale(1.05)'; });
+      card.addEventListener('mouseleave', () => { if (img) img.style.transform = 'scale(1)'; });
+    });
+
+    // ---- save heart ----
+    $$('[data-save]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const on = btn.getAttribute('data-on') === '1';
+        btn.setAttribute('data-on', on ? '0' : '1');
+        btn.textContent = on ? '♡' : '♥';
+        btn.style.color = on ? '#1A1714' : '#B0894E';
+        btn.style.transform = 'scale(1.18)';
+        setTimeout(() => { btn.style.transform = 'scale(1)'; }, 200);
+      });
+    });
+
+    // ---- dealer city rows ----
+    $$('[data-cityrow]').forEach((row) => {
+      const arrow = row.querySelector('[data-cityarrow]');
+      const slide = (x) => {
+        // reveal-group sets transform:none !important on children, so override with !important
+        row.style.setProperty('transition', 'transform .5s cubic-bezier(.16,1,.3,1), background-color .5s ease', 'important');
+        row.style.setProperty('transform', x, 'important');
+      };
+      row.addEventListener('mouseenter', () => {
+        slide('translateX(16px)');
+        if (arrow) { arrow.style.opacity = '1'; arrow.style.transform = 'translateX(0)'; }
+      });
+      row.addEventListener('mouseleave', () => {
+        slide('translateX(0)');
+        if (arrow) { arrow.style.opacity = '0'; arrow.style.transform = 'translateX(-8px)'; }
+      });
+    });
+
+    // ---- benefit rows hover ----
+    $$('[data-benefit]').forEach((row) => {
+      const line = row.querySelector('[data-benefit-line]');
+      const k = row.querySelector('[data-benefit-k]');
+      const t = row.querySelector('[data-benefit-t]');
+      const setX = (x) => {
+        // reveal-group sets transform:none !important on children, so override with !important
+        row.style.setProperty('transition', 'transform .55s cubic-bezier(.16,1,.3,1), background-color .55s ease', 'important');
+        row.style.setProperty('transform', x, 'important');
+      };
+      row.addEventListener('mouseenter', () => {
+        setX('translateX(18px)');
+        row.style.backgroundColor = 'rgba(176,137,78,.05)';
+        if (line) line.style.width = '100%';
+        if (k) k.style.transform = 'translateY(-3px)';
+        if (t) t.style.color = '#B0894E';
+      });
+      row.addEventListener('mouseleave', () => {
+        setX('translateX(0)');
+        row.style.backgroundColor = 'transparent';
+        if (line) line.style.width = '0';
+        if (k) k.style.transform = 'translateY(0)';
+        if (t) t.style.color = '#1A1714';
+      });
+    });
+
+    // ---- concierge hover ----
+    $$('[data-concierge-card]').forEach((card) => {
+      card.addEventListener('mouseenter', () => { card.style.background = '#FFFFFF'; });
+      card.addEventListener('mouseleave', () => { card.style.background = '#FAF9F7'; });
+    });
+
+    // ---- hamburger menu overlay ----
+    const menuToggle = $('[data-menu-toggle]');
+    const overlay = $('[data-menu-overlay]');
+    const burgerLines = $$('[data-burger-line]');
+    const menuLinks = $$('[data-menu-link]');
+    const menuAside = $('[data-menu-aside]');
+    let menuOpen = false;
+    const setBurger = (open) => {
+      if (burgerLines.length < 3) return;
+      if (open) {
+        burgerLines[0].style.transform = 'translateY(6.5px) rotate(45deg)';
+        burgerLines[1].style.opacity = '0';
+        burgerLines[1].style.transform = 'scaleX(0)';
+        burgerLines[2].style.transform = 'translateY(-6.5px) rotate(-45deg)';
+        burgerLines.forEach((l) => { l.style.background = '#EDEBE6'; });
+      } else {
+        burgerLines[0].style.transform = 'none';
+        burgerLines[1].style.opacity = '1';
+        burgerLines[1].style.transform = 'none';
+        burgerLines[2].style.transform = 'none';
+        burgerLines.forEach((l) => { l.style.background = '#1A1714'; });
+      }
+    };
+    const SP = (el, prop, val, imp) => el && el.style.setProperty(prop, val, imp ? 'important' : '');
+    const openMenu = () => {
+      menuOpen = true;
+      if (overlay) { SP(overlay, 'visibility', 'visible', true); SP(overlay, 'opacity', '1', true); }
+      setBurger(true);
+      if (menuToggle) { menuToggle.style.background = 'rgba(237,235,230,.12)'; menuToggle.style.borderColor = 'rgba(237,235,230,.3)'; menuToggle.setAttribute('aria-label', 'Close menu'); }
+      { const logo = $('[data-nav-logo]'); const cityB = $('[data-citybtn]'); if (logo) logo.style.setProperty('color', '#EDEBE6', 'important'); if (cityB) cityB.style.setProperty('color', '#EDEBE6', 'important'); }
+      document.body.style.overflow = 'hidden';
+      menuLinks.forEach((l, i) => { l.style.transitionDelay = (160 + i * 75) + 'ms'; SP(l, 'opacity', '1', true); SP(l, 'transform', 'none', true); });
+      if (menuAside) { SP(menuAside, 'opacity', '1', true); SP(menuAside, 'transform', 'none', true); }
+    };
+    const closeMenu = () => {
+      menuOpen = false;
+      if (overlay) { SP(overlay, 'opacity', '0', true); SP(overlay, 'visibility', 'hidden', true); }
+      setBurger(false);
+      if (menuToggle) { menuToggle.style.background = 'transparent'; menuToggle.style.borderColor = 'rgba(26,23,20,.16)'; menuToggle.setAttribute('aria-label', 'Open menu'); }
+      const logo = $('[data-nav-logo]'); const cityB = $('[data-citybtn]');
+      if (logo) logo.style.setProperty('color', '#1A1714', 'important');
+      if (cityB) cityB.style.setProperty('color', '#1A1714', 'important');
+      document.body.style.overflow = '';
+      menuLinks.forEach((l) => { l.style.transitionDelay = '0ms'; SP(l, 'opacity', '0', true); SP(l, 'transform', 'translateY(28px)', true); });
+      if (menuAside) { SP(menuAside, 'opacity', '0', true); SP(menuAside, 'transform', 'translateY(28px)', true); }
+    };
+    if (menuToggle && !menuToggle.__kuBound) { menuToggle.__kuBound = true; menuToggle.addEventListener('click', () => { const isOpen = overlay && getComputedStyle(overlay).visibility === 'visible' && overlay.style.getPropertyValue('opacity') !== '0'; isOpen ? closeMenu() : openMenu(); }); }
+    menuLinks.forEach((l) => {
+      const word = l.querySelector('[data-menu-word]');
+      l.addEventListener('click', () => closeMenu());
+      l.addEventListener('mouseenter', () => { l.style.color = '#C9A86A'; if (word) word.style.transform = 'translateX(16px)'; });
+      l.addEventListener('mouseleave', () => { l.style.color = '#EDEBE6'; if (word) word.style.transform = 'translateX(0)'; });
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuOpen) closeMenu(); });
+
+    // ---- phone mockup hover float ----
+    const phone = $('[data-phone]');
+    if (phone) {
+      phone.parentElement.addEventListener('mouseenter', () => { phone.style.transform = 'translateY(-12px) rotate(-1deg)'; });
+      phone.parentElement.addEventListener('mouseleave', () => { phone.style.transform = 'translateY(0) rotate(0deg)'; });
+    }
+
+    // ---- nav link hover (gold underline wipe + lift) ----
+    $$('[data-navlink]').forEach((a) => {
+      const line = a.querySelector('[data-navline]');
+      a.addEventListener('mouseenter', () => { a.style.opacity = '1'; a.style.transform = 'translateY(-2px)'; if (line) line.style.width = '100%'; });
+      a.addEventListener('mouseleave', () => { a.style.opacity = '.78'; a.style.transform = 'translateY(0)'; if (line) line.style.width = '0'; });
+    });
+    const cityBtn = $('[data-citybtn]');
+    if (cityBtn) {
+      const dot = cityBtn.querySelector('[data-citydot]');
+      cityBtn.addEventListener('mouseenter', () => { cityBtn.style.transform = 'translateY(-2px)'; if (dot) dot.style.transform = 'scale(1.6)'; });
+      cityBtn.addEventListener('mouseleave', () => { cityBtn.style.transform = 'translateY(0)'; if (dot) dot.style.transform = 'scale(1)'; });
+    }
+
+    // ---- brand logo hover (smooth lift + reveal) ----
+    $$('[data-brand]').forEach((b) => {
+      const img = b.querySelector('img');
+      if (!img) return;
+      b.addEventListener('mouseenter', () => { img.style.opacity = '1'; img.style.transform = 'translateY(-4px) scale(1.1)'; });
+      b.addEventListener('mouseleave', () => { img.style.opacity = '.5'; img.style.transform = 'translateY(0) scale(1)'; });
+    });
+    // promote data-src → src after mount (avoids a failed request on the unresolved placeholder hole)
+    $$('[data-logo]').forEach((img) => {
+      const u = img.getAttribute('data-src');
+      if (u && u.indexOf('{{') === -1) img.src = u;
+    });
+
+    // ---- search tabs (sliding pill) ----
+    const tabs = $$('[data-tab]');
+    const tabPill = $('[data-tab-pill]');
+    const resultCount = $('[data-resultcount]');
+    const tabCounts = { kaufen: '48,214 vehicles available', leasing: '12,860 lease offers available', probefahrt: '6,420 cars open for test drive' };
+    const movePill = (tab) => {
+      if (!tabPill) return;
+      tabPill.style.width = tab.offsetWidth + 'px';
+      tabPill.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
+    };
+    const activateTab = (tab) => {
+      tabs.forEach((t) => { t.style.color = '#1A1714'; });
+      tab.style.color = '#FAF9F7';
+      movePill(tab);
+      const key = tab.getAttribute('data-tab');
+      if (resultCount && tabCounts[key]) resultCount.textContent = tabCounts[key];
+    };
+    tabs.forEach((tab) => tab.addEventListener('click', () => activateTab(tab)));
+    if (tabs[0]) { movePill(tabs[0]); window.addEventListener('resize', () => { const active = tabs.find((t) => t.style.color === 'rgb(250, 249, 247)') || tabs[0]; movePill(active); }); }
+
+    // ---- search dropdowns ----
+    const dropdowns = $$('[data-dd]');
+    const closeAll = (except) => {
+      dropdowns.forEach((dd) => {
+        if (dd === except) return;
+        const menu = dd.querySelector('[data-dd-menu]');
+        const caret = dd.querySelector('[data-dd-caret]');
+        menu.style.maxHeight = '0'; menu.style.opacity = '0';
+        menu.style.transform = 'translateY(-6px)'; menu.style.pointerEvents = 'none';
+        if (caret) caret.style.transform = 'rotate(0deg)';
+        dd.removeAttribute('data-open');
+      });
+    };
+    dropdowns.forEach((dd) => {
+      const toggle = dd.querySelector('[data-dd-toggle]');
+      const menu = dd.querySelector('[data-dd-menu]');
+      const caret = dd.querySelector('[data-dd-caret]');
+      const label = dd.querySelector('[data-dd-label]');
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = dd.hasAttribute('data-open');
+        closeAll(open ? null : dd);
+        if (open) {
+          menu.style.maxHeight = '0'; menu.style.opacity = '0';
+          menu.style.transform = 'translateY(-6px)'; menu.style.pointerEvents = 'none';
+          if (caret) caret.style.transform = 'rotate(0deg)';
+          dd.removeAttribute('data-open');
+        } else {
+          menu.style.maxHeight = '320px'; menu.style.opacity = '1';
+          menu.style.transform = 'translateY(0)'; menu.style.pointerEvents = 'auto';
+          if (caret) caret.style.transform = 'rotate(180deg)';
+          dd.setAttribute('data-open', '1');
+        }
+      });
+      dd.querySelectorAll('[data-dd-opt]').forEach((opt) => {
+        opt.addEventListener('mouseenter', () => { opt.style.background = '#F1EFE9'; });
+        opt.addEventListener('mouseleave', () => { opt.style.background = 'transparent'; });
+        opt.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (label) label.textContent = opt.textContent;
+          closeAll(null);
+        });
+      });
+    });
+    document.addEventListener('click', () => closeAll(null));
+
+    // ---- price slider ----
+    const slider = $('[data-priceslider]');
+    const plabel = $('[data-pricelabel]');
+    if (slider) {
+      slider.style.height = '22px';
+      slider.style.margin = '8px 0 2px';
+      const paint = () => {
+        const min = parseInt(slider.min, 10) || 0;
+        const max = parseInt(slider.max, 10) || 100;
+        const v = parseInt(slider.value, 10);
+        const pct = ((v - min) / (max - min)) * 100;
+        slider.style.setProperty('--ku-fill', 'linear-gradient(90deg,#1A1714 ' + pct + '%, rgba(26,23,20,.14) ' + pct + '%)');
+        if (plabel) plabel.textContent = 'up to € ' + v.toLocaleString('en-US');
+      };
+      slider.addEventListener('input', paint);
+      paint();
+    }
+
+    // ---- stories carousel ----
+    const track = $('[data-story-track]');
+    const cards = $$('[data-story-card]');
+    let idx = 0;
+    const maxIdx = Math.max(0, cards.length - 3);
+    const apply = () => {
+      if (!track || !cards[0]) return;
+      const step = cards[0].getBoundingClientRect().width + 28;
+      track.style.transform = 'translateX(' + (-idx * step) + 'px)';
+    };
+    const prev = $('[data-story-prev]');
+    const next = $('[data-story-next]');
+    if (prev) prev.addEventListener('click', () => { idx = idx <= 0 ? maxIdx : idx - 1; apply(); });
+    if (next) next.addEventListener('click', () => { idx = idx >= maxIdx ? 0 : idx + 1; apply(); });
+    [prev, next].forEach((b) => { if (!b) return;
+      b.addEventListener('mouseenter', () => { b.style.background = '#1A1714'; b.style.color = '#FAF9F7'; b.style.borderColor = '#1A1714'; });
+      b.addEventListener('mouseleave', () => { b.style.background = 'transparent'; b.style.color = '#1A1714'; b.style.borderColor = 'rgba(26,23,20,.2)'; });
+    });
+
+    // ---- hero carousel (auto-advance, distinct slides) ----
+    const heroSlides = $$('[data-hero-slide]');
+    const heroDots = $$('[data-hero-dot]');
+    const heroCounter = $('[data-hero-counter]');
+    const heroEl = $('[data-hero]');
+    if (heroSlides.length) {
+      const DUR = 5000;
+      let hi = 0;
+      let heroTimer = null;
+      const pad = (n) => (n < 10 ? '0' + n : '' + n);
+      const enter = (slide) => {
+        slide.querySelectorAll('[data-anim]').forEach((el, j) => {
+          const from = el.getAttribute('data-anim-from') || 'translateY(26px)';
+          el.style.transition = 'none';
+          el.style.opacity = '0';
+          el.style.transform = from;
+          void el.offsetWidth;
+          el.style.transition = 'opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1)';
+          el.style.transitionDelay = (140 + j * 90) + 'ms';
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+        });
+      };
+      const setProgress = () => {
+        heroDots.forEach((d, i) => {
+          const fill = d.querySelector('[data-dot-fill]');
+          if (!fill) return;
+          if (i === hi) {
+            fill.style.transition = 'none';
+            fill.style.width = '0%';
+            void fill.offsetWidth;
+            fill.style.transition = 'width ' + DUR + 'ms linear';
+            fill.style.width = '100%';
+          } else {
+            fill.style.transition = 'none';
+            fill.style.width = (i < hi) ? '100%' : '0%';
+          }
+        });
+      };
+      const go = (n) => {
+        hi = (n + heroSlides.length) % heroSlides.length;
+        heroSlides.forEach((s, i) => {
+          const on = i === hi;
+          s.style.opacity = on ? '1' : '0';
+          s.style.pointerEvents = on ? 'auto' : 'none';
+          s.style.zIndex = on ? '2' : '1';
+        });
+        enter(heroSlides[hi]);
+        if (heroCounter) heroCounter.textContent = pad(hi + 1) + ' / ' + pad(heroSlides.length);
+        setProgress();
+      };
+      const schedule = () => { clearTimeout(heroTimer); heroTimer = setTimeout(() => { go(hi + 1); schedule(); }, DUR); };
+      const goAnd = (n) => { go(n); schedule(); };
+      heroDots.forEach((d, i) => d.addEventListener('click', () => goAnd(i)));
+      const hp = $('[data-hero-prev]'); const hn = $('[data-hero-next]');
+      if (hp) hp.addEventListener('click', () => goAnd(hi - 1));
+      if (hn) hn.addEventListener('click', () => goAnd(hi + 1));
+      [hp, hn].forEach((b) => { if (!b) return;
+        b.addEventListener('mouseenter', () => { b.style.background = '#1A1714'; b.style.color = '#FAF9F7'; b.style.borderColor = '#1A1714'; });
+        b.addEventListener('mouseleave', () => { b.style.background = 'transparent'; b.style.color = '#1A1714'; b.style.borderColor = 'rgba(26,23,20,.2)'; });
+      });
+      go(0);
+      schedule();
+      this._heroTimerRef = () => clearTimeout(heroTimer);
+    }
+  }
+
+  _count(el) {
+    const target = parseFloat(el.getAttribute('data-target')) || 0;
+    const dur = 1600;
+    const start = performance.now();
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / dur);
+      const val = Math.floor(ease(p) * target);
+      el.textContent = val.toLocaleString('en-US');
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = target.toLocaleString('en-US');
+    };
+    requestAnimationFrame(tick);
+  }
+
+  _countAll() {
+    const root = (this.base && this.base.querySelector) ? this.base : document;
+    Array.from(root.querySelectorAll('[data-count]')).forEach((el) => this._count(el));
+  }
+
+  componentWillUnmount() {
+    if (this._raf) cancelAnimationFrame(this._raf);
+  }
+}
+</script>
+</body>
+</html>
